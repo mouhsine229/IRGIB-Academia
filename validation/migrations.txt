@@ -1,0 +1,16 @@
+$ npm.cmd run db:migrate
+
+> irgib-academia@1.0.0 db:migrate
+> prisma migrate deploy
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "irgib_test", schema "public" at "127.0.0.1:55439"
+
+1 migration found in prisma/migrations
+
+
+No pending migrations to apply.
+
+Exit code: 0

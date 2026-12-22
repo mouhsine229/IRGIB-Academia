@@ -1,0 +1,17 @@
+import Image from "next/image";
+import {LogOut,ShieldCheck} from "lucide-react";
+import {logoutAction} from "@/app/actions/auth";
+import {SpaceNav,type NavItem} from "@/components/space-nav";
+import type {Role,User} from "@prisma/client";
+
+const nav:Record<Role,NavItem[]>={
+  ADMIN:[{label:"Vue d’ensemble",href:"/admin",icon:"dashboard"},{label:"Cours",href:"/admin/cours",icon:"book"},{label:"Affectations",href:"/admin/affectations",icon:"clipboard"},{label:"Sessions",href:"/admin/sessions",icon:"activity"},{label:"Classes",href:"/admin/classes",icon:"building"},{label:"Étudiants",href:"/admin/etudiants",icon:"students"},{label:"Enseignants",href:"/admin/enseignants",icon:"users"},{label:"Résultats",href:"/admin/resultats",icon:"clipboard"},{label:"Notifications",href:"/admin/notifications",icon:"bell"}],
+  TEACHER:[{label:"Tableau de bord",href:"/enseignant",icon:"dashboard"},{label:"Mes cours",href:"/enseignant/mes-cours",icon:"book"},{label:"Mes sessions",href:"/enseignant/mes-sessions",icon:"activity"},{label:"Mes étudiants",href:"/enseignant/etudiants",icon:"students"},{label:"Résultats",href:"/enseignant/resultats",icon:"clipboard"},{label:"Notifications",href:"/enseignant/notifications",icon:"bell"},{label:"Profil",href:"/enseignant/profil",icon:"profile"}],
+  STUDENT:[{label:"Accueil",href:"/etudiant",icon:"dashboard"},{label:"Mes cours",href:"/etudiant/mes-cours",icon:"book"},{label:"Ma bibliothèque",href:"/etudiant/bibliotheque",icon:"building"},{label:"Mes résultats",href:"/etudiant/resultats",icon:"clipboard"},{label:"Notifications",href:"/etudiant/notifications",icon:"bell"},{label:"Profil",href:"/etudiant/profil",icon:"profile"}]
+};
+const names:Record<Role,string>={ADMIN:"Administration",TEACHER:"Espace enseignant",STUDENT:"Espace étudiant"};
+export function SpaceLayout({user,children}:{user:User;children:React.ReactNode}){
+  return <div className="shell"><aside className="side"><div className="brand"><Image src="/brand/irgib-crest.webp" alt="Blason IRGIB AFRICA" width={43} height={43}/><div><strong>IRGIB Academia</strong><small>ESPACE INSTITUTIONNEL</small></div></div><div className="space-label">{names[user.role]}</div><SpaceNav items={nav[user.role]}/><div className="side-bottom"><form action={logoutAction}><button className="btn" style={{width:"100%",background:"transparent",borderColor:"#ffffff30",color:"white",display:"flex",justifyContent:"center",gap:8}}><LogOut size={15}/>Déconnexion</button></form><div style={{marginTop:12}}>Connecté en tant que {names[user.role].toLowerCase()}</div></div></aside><div className="main"><header className="topbar"><div className="crumb">IRGIB AFRICA / {names[user.role]}</div><div className="topright"><span style={{fontSize:12,color:"#627887"}}>{user.firstName} {user.lastName}</span><div className="avatar" aria-label={`${user.firstName} ${user.lastName}`}>{user.firstName[0]}{user.lastName[0]}</div></div></header>{children}</div></div>;
+}
+export function PageHead({kicker,title,subtitle,action}:{kicker:string;title:string;subtitle:string;action?:React.ReactNode}){return <div className="page-head"><div><div className="eyebrow">{kicker}</div><h1>{title}</h1><p className="sub">{subtitle}</p></div>{action}</div>}
+export function EmptyCard({title,detail}:{title:string;detail:string}){return <div className="card"><div className="empty"><ShieldCheck size={25} style={{margin:"0 auto 10px",color:"#78a8a4"}}/><strong style={{display:"block",color:"#405969",marginBottom:5}}>{title}</strong>{detail}</div></div>}

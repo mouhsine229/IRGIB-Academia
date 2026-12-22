@@ -1,0 +1,22 @@
+$ npm.cmd run test:ui
+
+> irgib-academia-frontend@1.0.0 test:ui
+> playwright test
+
+[WebServer] (node:26620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:7028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\frontend.spec.ts:4:1 › assistant et dialogues adaptés aux cinq largeurs (3.2s)
+  ok 2 tests\frontend.spec.ts:119:1 › navigation des espaces et redirections historiques (4.1s)
+  ok 3 tests\frontend.spec.ts:141:1 › publication et remise d’un QCM avec barème (12.5s)
+  ok 4 tests\frontend.spec.ts:176:1 › exposé remis et pièces consultables par enseignant et administration (13.9s)
+  ok 5 tests\frontend.spec.ts:215:1 › inscription tardive et notification du cours attribué (8.1s)
+  ok 6 tests\frontend.spec.ts:243:1 › assistant responsive et validation des fichiers (2.4s)
+
+  6 passed (52.6s)
+
+Exit code: 0

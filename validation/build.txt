@@ -1,0 +1,84 @@
+$ npm.cmd run build
+
+> irgib-academia@1.0.0 build
+> prisma generate && next build --webpack
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (v7.10.1) to .\node_modules\@prisma\client in 294ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+
+▲ Next.js 16.5.3 (webpack)
+- Environments: .env
+✓ Running next.config.ts took 55ms
+- Experiments (use with caution):
+  · serverActions
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 25.3s
+  Running TypeScript ...
+  Finished TypeScript in 3.5s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/30) ...
+  Generating static pages using 7 workers (7/30) 
+  Generating static pages using 7 workers (14/30) 
+  Generating static pages using 7 workers (22/30) 
+✓ Generating static pages using 7 workers (30/30) in 1853ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/affectations
+├ ƒ /admin/classes
+├ ƒ /admin/classes/[id]
+├ ƒ /admin/cours
+├ ƒ /admin/cours/[id]
+├ ƒ /admin/cours/[id]/modifier
+├ ƒ /admin/cours/nouveau
+├ ƒ /admin/enseignants
+├ ƒ /admin/etudiants
+├ ƒ /admin/notifications
+├ ƒ /admin/personnes/[id]
+├ ƒ /admin/resultats
+├ ƒ /admin/sessions
+├ ƒ /admin/sessions/[id]
+├ ƒ /admin/sessions/nouvelle
+├ ƒ /api/cron/finalize
+├ ƒ /api/exports/sessions/[sessionId]
+├ ƒ /api/resources/[id]
+├ ƒ /connexion
+├ ƒ /enseignant
+├ ƒ /enseignant/affectations/[id]
+├ ƒ /enseignant/etudiants
+├ ƒ /enseignant/mes-cours
+├ ƒ /enseignant/mes-sessions
+├ ƒ /enseignant/notifications
+├ ƒ /enseignant/profil
+├ ƒ /enseignant/resultats
+├ ƒ /enseignant/sessions/[sessionId]
+├ ƒ /enseignant/sessions/[sessionId]/etudiants
+├ ƒ /etudiant
+├ ƒ /etudiant/bibliotheque
+├ ƒ /etudiant/mes-cours
+├ ƒ /etudiant/notifications
+├ ƒ /etudiant/profil
+├ ƒ /etudiant/resultats
+├ ƒ /etudiant/session/[sessionId]
+├ ƒ /etudiant/session/[sessionId]/evaluation
+├ ƒ /health
+├ ƒ /mot-de-passe/changer
+└ ƒ /rejoindre/[token]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+Exit code: 0

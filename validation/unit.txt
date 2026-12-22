@@ -1,0 +1,21 @@
+$ npm.cmd test
+
+> irgib-academia@1.0.0 test
+> node --import tsx --test tests/*.test.mjs
+
+✔ CSV preserves quoted commas and escaped quotes (1.6577ms)
+✔ student import normalizes identifiers and keeps line numbers (0.3343ms)
+✔ malformed CSV and unexpected headers are rejected (0.3054ms)
+✔ deadline is based on server start plus duration and is capped by session close (2.7266ms)
+✔ answers after either deadline are rejected (0.2475ms)
+✔ score uses server-side correct choices and normalizes to 20 (0.2523ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.7163
+
+Exit code: 0

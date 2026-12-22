@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { Download, Eye, FileText, ExternalLink } from "lucide-react";
+import type { Resource } from "@/lib/types";
+import { loadDemoFile } from "@/lib/demo-files";
+import { fileSize } from "@/lib/file-policy";
+
+export function DocumentViewer({ resource, compact = false }: { resource: Resource; compact?: boolean }) {
+  const [url, setUrl] = useState(resource.preview ?? "");
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState(!compact);
+  useEffect(() => {
+    if (!resource.fileKey) return;
+    let objectUrl = "";
+    let active = true;
+    void loadDemoFile(resource.fileKey).then(file => {
+      if (!active) return;
+      if (!file) { setError("Document local introuvable dans ce navigateur."); return; }
+      objectUrl = URL.createObjectURL(file); setUrl(objectUrl);
+    }).catch(() => { if (active) setError("Impossible de lire le document local."); });
+    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [resource.fileKey]);
+  return <div className="document-viewer">
+    <div className="resource-row"><FileText size={20} /><span><strong>{resource.name}</strong><small>{resource.type} · {fileSize(resource.size)}</small></span>
+      {url && <div className="form-actions">{compact && (resource.type === "application/pdf" || resource.type.startsWith("image/")) &&
+        <button className="btn btn-outline" aria-expanded={open} onClick={() => setOpen(!open)}><Eye size={16} /> {open ? "Masquer l’aperçu" : "Afficher l’aperçu"}</button>}
+        {resource.type === "application/pdf" && open && <a className="btn btn-outline" href={url} target="_blank" rel="noreferrer"><ExternalLink size={16} /> Ouvrir le PDF</a>}
+        <a className="btn btn-outline" href={url} download={resource.name}><Download size={16} /> Télécharger</a></div>}</div>
+    {error ? <p className="field-error" role="alert">{error}</p> : url && !open ? null : url && resource.type.startsWith("image/")
+      ? <Image className="document-image" src={url} alt={resource.name} width={1000} height={700} unoptimized />
+      : url && resource.type === "application/pdf" ? <iframe className="document-frame" src={url} title={resource.name} />
+      : <p className="muted">{url ? "Téléchargez ce document pour le consulter." : resource.fileKey ? "Chargement du document…" : "Fiche de synthèse de démonstration."}</p>}
+  </div>;
+}

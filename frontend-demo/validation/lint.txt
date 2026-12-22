@@ -1,0 +1,7 @@
+$ npm.cmd run lint
+
+> irgib-academia-frontend@1.0.0 lint
+> eslint .
+
+
+Exit code: 0

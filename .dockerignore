@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+private-uploads
+backups
+coverage
+playwright-report
+test-results
+work
+outputs
+*.log

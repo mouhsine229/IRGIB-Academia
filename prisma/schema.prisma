@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+enum SessionStatus {
+  DRAFT
+  SCHEDULED
+  OPEN
+  CLOSED
+  CANCELLED
+  ARCHIVED
+}
+enum EnrollmentStatus {
+  NOT_STARTED
+  READING
+  EVALUATING
+  SUBMITTED
+  EXPIRED
+  NOT_SUBMITTED
+}
+enum AssignmentStatus {
+  TO_REVIEW
+  PREPARING
+  READY
+  CORRECTION_REQUESTED
+  PUBLISHED
+  COMPLETED
+  ARCHIVED
+}
+enum QuestionType {
+  SINGLE_CHOICE
+  TRUE_FALSE
+}
+enum QuestionPurpose {
+  READING_CHECK
+  ASSESSMENT
+}
+
+model User {
+  id String @id @default(cuid())
+  login String @unique
+  firstName String
+  lastName String
+  role Role
+  passwordHash String
+  mustChangePassword Boolean @default(true)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  student Student?
+  teacher Teacher?
+  sessions AuthSession[]
+  notifications Notification[]
+  auditEvents AuditEvent[] @relation("Actor")
+}
+model AuthSession {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  userId String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@index([userId, expiresAt])
+}
+model LoginThrottle {
+  key String @id
+  attempts Int @default(0)
+  windowStartedAt DateTime @default(now())
+  lockedUntil DateTime?
+  updatedAt DateTime @updatedAt
+}
+model Student {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  classId String
+  class AcademicClass @relation(fields:[classId], references:[id])
+  enrollments Enrollment[]
+}
+model Teacher {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  assignments Assignment[]
+  sessions Session[]
+  allowedClasses ClassTeacher[]
+}
+model AcademicClass {
+  id String @id @default(cuid())
+  name String @unique
+  level String
+  track String?
+  academicYear String?
+  active Boolean @default(true)
+  students Student[]
+  teachers ClassTeacher[]
+  sessions SessionClass[]
+  assignments AssignmentClass[]
+  createdAt DateTime @default(now())
+}
+model ClassTeacher {
+  classId String
+  teacherId String
+  class AcademicClass @relation(fields:[classId], references:[id], onDelete:Cascade)
+  teacher Teacher @relation(fields:[teacherId], references:[id], onDelete:Cascade)
+  @@id([classId, teacherId])
+}
+model Course {
+  id String @id @default(cuid())
+  title String
+  subject String
+  description String @db.Text
+  objectives String[]
+  academicYear String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sections CourseSection[]
+  questions Question[]
+  resources CourseResource[]
+  assignments Assignment[]
+  sessions Session[]
+}
+model CourseSection {
+  id String @id @default(cuid())
+  courseId String
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  title String
+  body String @db.Text
+  position Int
+  attention String? @db.Text
+  checks Question[]
+  @@unique([courseId, position])
+}
+model CourseResource {
+  id String @id @default(cuid())
+  courseId String
+  uploadedById String
+  originalName String
+  storageName String @unique
+  mimeType String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  @@index([courseId, createdAt])
+}
+model Assignment {
+  id String @id @default(cuid())
+  courseId String
+  teacherId String
+  status AssignmentStatus @default(TO_REVIEW)
+  note String? @db.Text
+  createdById String
+  createdAt DateTime @default(now())
+  course Course @relation(fields:[courseId], references:[id])
+  teacher Teacher @relation(fields:[teacherId], references:[id])
+  classes AssignmentClass[]
+  @@index([teacherId, status])
+}
+model AssignmentClass {
+  assignmentId String
+  classId String
+  assignment Assignment @relation(fields:[assignmentId], references:[id], onDelete:Cascade)
+  class AcademicClass @relation(fields:[classId], references:[id])
+  @@id([assignmentId, classId])
+}
+model Session {
+  id String @id @default(cuid())
+  courseId String
+  teacherId String
+  status SessionStatus @default(DRAFT)
+  opensAt DateTime
+  closesAt DateTime
+  durationMinutes Int
+  maxAttempts Int @default(1)
+  reviewAllowed Boolean @default(true)
+  answersVisibleAt DateTime?
+  accessTokenHash String? @unique
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  course Course @relation(fields:[courseId], references:[id])
+  teacher Teacher @relation(fields:[teacherId], references:[id])
+  classes SessionClass[]
+  enrollments Enrollment[]
+  @@index([status, opensAt, closesAt])
+}
+model SessionClass {
+  sessionId String
+  classId String
+  session Session @relation(fields:[sessionId], references:[id], onDelete:Cascade)
+  class AcademicClass @relation(fields:[classId], references:[id])
+  @@id([sessionId, classId])
+}
+model Enrollment {
+  id String @id @default(cuid())
+  sessionId String
+  studentId String
+  classNameSnapshot String
+  status EnrollmentStatus @default(NOT_STARTED)
+  startedAt DateTime?
+  dueAt DateTime?
+  submittedAt DateTime?
+  score Decimal? @db.Decimal(5,2)
+  readingSection Int @default(0)
+  session Session @relation(fields:[sessionId], references:[id], onDelete:Cascade)
+  student Student @relation(fields:[studentId], references:[id])
+  attempts Attempt[]
+  readingResponses ReadingResponse[]
+  @@unique([sessionId, studentId])
+  @@index([sessionId, status])
+}
+model Question {
+  id String @id @default(cuid())
+  courseId String
+  sectionId String?
+  type QuestionType
+  purpose QuestionPurpose @default(ASSESSMENT)
+  prompt String @db.Text
+  options String[]
+  correctAnswer Int
+  points Decimal @default(1) @db.Decimal(5,2)
+  position Int @default(0)
+  course Course @relation(fields:[courseId], references:[id], onDelete:Cascade)
+  section CourseSection? @relation(fields:[sectionId], references:[id], onDelete:SetNull)
+  answers AttemptAnswer[]
+  readingResponses ReadingResponse[]
+}
+model Attempt {
+  id String @id @default(cuid())
+  enrollmentId String
+  number Int
+  startedAt DateTime @default(now())
+  dueAt DateTime
+  submittedAt DateTime?
+  score Decimal? @db.Decimal(5,2)
+  enrollment Enrollment @relation(fields:[enrollmentId], references:[id], onDelete:Cascade)
+  answers AttemptAnswer[]
+  @@unique([enrollmentId, number])
+}
+model AttemptAnswer {
+  id String @id @default(cuid())
+  attemptId String
+  questionId String
+  choice Int
+  receivedAt DateTime @default(now())
+  attempt Attempt @relation(fields:[attemptId], references:[id], onDelete:Cascade)
+  question Question @relation(fields:[questionId], references:[id])
+  @@unique([attemptId, questionId])
+}
+model ReadingResponse {
+  id String @id @default(cuid())
+  enrollmentId String
+  questionId String
+  choice Int
+  receivedAt DateTime @default(now())
+  enrollment Enrollment @relation(fields:[enrollmentId], references:[id], onDelete:Cascade)
+  question Question @relation(fields:[questionId], references:[id], onDelete:Cascade)
+  @@unique([enrollmentId, questionId])
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  title String
+  body String @db.Text
+  href String
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  @@index([userId, readAt, createdAt])
+}
+model AuditEvent {
+  id String @id @default(cuid())
+  actorId String?
+  action String
+  objectType String
+  objectId String
+  outcome String
+  reason String?
+  createdAt DateTime @default(now())
+  actor User? @relation("Actor", fields:[actorId], references:[id], onDelete:SetNull)
+  @@index([objectType, objectId, createdAt])
+}

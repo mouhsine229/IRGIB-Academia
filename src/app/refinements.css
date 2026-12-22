@@ -1,0 +1,30 @@
+:root{--navy:#10294b;--navy2:#173b63;--muted:#536477;--bg:#f6f7f8;--line:#e2e7eb}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif}
+h1,h2,h3,.brand strong,.stat-value{font-family:"Segoe UI",Arial,sans-serif}
+.side{background:#10294b}
+.nav a.active{background:#ffffff19;border-left:3px solid #c7a66a;padding-left:9px}
+.eyebrow{color:#80632e}
+.stat-icon{background:#f5f2ea;color:#85672e}
+.badge{background:#e8f4ed;color:#226b49}
+.card{box-shadow:0 2px 8px #10294b06}
+.field,.input,.btn{min-width:0}
+:focus-visible{outline:2px solid #9a742f;outline-offset:3px}
+.login-art{background:#10294b}
+.login-art:after{border-color:#c7a66a55}
+.filters{flex-wrap:wrap}
+.input{max-width:100%}
+@media(max-width:600px){.nav a.active{border-left:0;border-bottom:2px solid #c7a66a;padding-left:9px}.topright span{display:none}.grid-main{display:block}.grid-main>section,.grid-main>aside,.grid-main>form{margin-bottom:14px}}
+.course-resources{margin:15px 0}
+.course-resources ul{list-style:none;margin:12px 0 0;padding:0}
+.course-resources li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.answer-options{border:0;border-bottom:1px solid var(--line);padding:14px 0;margin:0;min-width:0}
+.answer-options legend{font-size:1rem;font-weight:700;padding-top:12px}
+.answer-options label{display:flex;align-items:center;gap:9px;padding:7px 0}
+.answer-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.pagination{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.loading-block{height:48px;background:#e6ebef;border-radius:8px;margin-bottom:14px;animation:loading-pulse 1.4s ease-in-out infinite}
+.loading-block:nth-child(2){height:150px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes loading-pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:600px){.course-resources li{align-items:flex-start;flex-direction:column}}

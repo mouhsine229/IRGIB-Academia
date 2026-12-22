@@ -1,0 +1,13 @@
+"use client";
+import {useState} from "react";
+import {studentRows} from "@/lib/csv";
+import {importStudentsAction,type ImportResult} from "@/app/actions/import-students";
+export function StudentImport(){
+  const [text,setText]=useState("");const [preview,setPreview]=useState<ReturnType<typeof studentRows>>([]);const [results,setResults]=useState<ImportResult[]>([]);const [error,setError]=useState("");const [pending,setPending]=useState(false);
+  async function read(file:File|undefined){setResults([]);setError("");setPreview([]);setText("");if(!file)return;try{if(file.size>100000)throw new Error("Fichier trop volumineux.");const content=await file.text();const rows=studentRows(content);if(rows.length>100)throw new Error("100 lignes maximum.");setText(content);setPreview(rows);}catch(e){setError(e instanceof Error?e.message:"Fichier invalide.");}}
+  async function commit(){setPending(true);setError("");try{setResults(await importStudentsAction(text));setPreview([]);setText("");}catch(e){setError(e instanceof Error?e.message:"Import impossible.");}finally{setPending(false);}}
+  return <section className="card" style={{marginTop:16}}><div className="card-title"><h2>Importer des étudiants</h2><a className="btn" href="data:text/csv;charset=utf-8,matricule%2Cnom%2Cprenom%2Cclasse%0A" download="modele-etudiants.csv">Modèle CSV</a></div><p className="sub">Sélectionnez un fichier CSV UTF-8 avec les colonnes matricule, nom, prenom, classe. Vérifiez l’aperçu avant de créer les comptes.</p><label className="label">Fichier CSV</label><input className="input" type="file" accept=".csv,text/csv" onChange={e=>void read(e.target.files?.[0])}/>{error&&<p className="alert" role="alert">{error}</p>}
+    {preview.length>0&&<><div className="table-wrap"><table><thead><tr><th>Ligne</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Classe</th></tr></thead><tbody>{preview.map(r=><tr key={r.line}><td>{r.line}</td><td>{r.login}</td><td>{r.lastName}</td><td>{r.firstName}</td><td>{r.className}</td></tr>)}</tbody></table></div><button className="btn btn-primary" disabled={pending} onClick={()=>void commit()}>{pending?"Import en cours…":"Confirmer l’import"}</button></>}
+    {results.length>0&&<div aria-live="polite"><h3 style={{fontSize:15,marginTop:15}}>Rapport de l’import</h3><p className="sub">Chaque ligne est traitée séparément. Les lignes refusées ne sont pas créées.</p>{results.map(r=><div className="quick" key={r.line}><div><strong>Ligne {r.line} · {r.login}</strong><span>{r.status}</span>{r.temporaryPassword&&<code>Code provisoire · {r.temporaryPassword}</code>}</div></div>)}</div>}
+  </section>;
+}

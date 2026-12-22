@@ -1,0 +1,3 @@
+$ npx.cmd tsc --noEmit
+
+Exit code: 0

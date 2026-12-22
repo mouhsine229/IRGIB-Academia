@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FileText, FolderOpen } from "lucide-react";
+import { useDemo } from "@/lib/demo-store";
+import { saveDemoFile } from "@/lib/demo-files";
+import { courseName, uid, visibleSessions } from "@/lib/demo-repository";
+import { fileError, fileSize, submissionPolicy } from "@/lib/file-policy";
+import type { Course, Enrollment, Resource } from "@/lib/types";
+import { DocumentViewer } from "./document-viewer";
+import { FileDrop } from "./teacher-profile";
+import { Confirm, EmptyState, Field, Modal, PageHeader } from "./ui";
+
+export function submissionStatus(e: Enrollment, course?: Course) {
+  if (e.status === "Soumis") return course?.exercise?.type === "EXPOSE" ? "Fichiers remis" : "Soumis";
+  if (e.status === "Expiré") return course?.exercise?.type === "EXPOSE" ? "Non remis · Temps écoulé" : "Expiré";
+  if (e.status === "À commencer") return "Non commencé";
+  return course?.exercise?.type === "EXPOSE" ? "En cours" : e.status;
+}
+export function SubmittedFiles({ entry }: { entry: Enrollment }) {
+  const [open, setOpen] = useState<Resource | null>(null);
+  const files = entry.submission?.files ?? [];
+  return <div className="stack">
+    {entry.submittedAt && <p className="muted">Remis le {new Date(entry.submittedAt).toLocaleString("fr-FR")}</p>}
+    {entry.submission?.comment && <p className="preserve-lines">{entry.submission.comment}</p>}
+    {files.length ? files.map(f => <div className="resource-row" key={f.id}><FileText size={20} />
+      <span><strong>{f.name}</strong><small>{f.type} · {fileSize(f.size)}</small></span>
+      <button className="btn btn-outline" onClick={() => setOpen(f)}><FolderOpen size={16} /> Consulter</button>
+    </div>) : <p className="muted">Aucun fichier remis.</p>}
+    {open && <Modal title={open.name} onClose={() => setOpen(null)}><DocumentViewer resource={open} /></Modal>}
+  </div>;
+}
+
+export function WorkDetails({ entries }: { entries: Enrollment[] }) {
+  const { data } = useDemo();
+  return <div className="stack">{entries.length ? entries.map(e => {
+    const session = data.sessions.find(s => s.id === e.sessionId);
+    const course = data.courses.find(c => c.id === session?.courseId);
+    return <section className="recap-block" key={e.id}><h3>{courseName(data, session?.courseId ?? "")}</h3>
+      <p>{submissionStatus(e, course)}</p>
+      {e.submission && <SubmittedFiles entry={e} />}
+      {course?.exercise?.type !== "EXPOSE" && e.score !== undefined && <p>Note · {e.score}/20</p>}
+      {course?.exercise?.type !== "EXPOSE" && e.status === "Soumis" && course && Object.keys(e.answers).length > 0 &&
+        course.questions.filter(q => !q.sectionId).map(q => <p key={q.id}><strong>{q.prompt}</strong><br />Réponse · {q.options[e.answers[q.id]] ?? "Non renseignée"}</p>)}
+    </section>;
+  }) : <EmptyState title="Aucun travail" description="Aucun cours attribué pour cet étudiant." />}</div>;
+}
+
+export function EssaySubmission({ course, entry, sessionId, duration, closes }: { course: Course; entry: Enrollment; sessionId: string; duration: number; closes: string }) {
+  const { mutate } = useDemo();
+  const router = useRouter();
+  const [files, setFiles] = useState<File[]>([]);
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fallbackStart] = useState(() => Date.now());
+  const deadline = Math.min((entry.startedAt ?? fallbackStart) + duration * 60_000, new Date(closes).getTime() || Infinity);
+  const [remaining, setRemaining] = useState(() => Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+  const entryId = entry.id;
+  useEffect(() => {
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setRemaining(seconds);
+      if (!seconds) {
+        mutate(d => {
+          const e = d.enrollments.find(x => x.id === entryId)!;
+          e.status = "Expiré"; e.submittedAt = new Date().toISOString(); delete e.score;
+        }, "Temps de remise simulé écoulé.");
+        router.push("/etudiant/session/" + sessionId);
+      }
+    };
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [deadline, entryId, mutate, router, sessionId]);
+  const exercise = course.exercise;
+  if (exercise?.type !== "EXPOSE") return null;
+  function add(next: File[]) {
+    const issue = next.map(f => fileError(f, submissionPolicy)).find(Boolean);
+    if (issue) { setError(issue); return; }
+    if (files.length + next.length > submissionPolicy.maxFiles) { setError("Cinq fichiers maximum."); return; }
+    setFiles(old => [...old, ...next]); setError("");
+  }
+  async function submit() {
+    if (!files.length || busy) return;
+    if (Date.now() >= deadline) { setError("Le temps de remise est écoulé."); return; }
+    setBusy(true); setConfirm(false);
+    try {
+      const resources: Resource[] = [];
+      for (const file of files) {
+        const key = uid("remise");
+        await saveDemoFile(key, file);
+        resources.push({ id: key, fileKey: key, name: file.name, type: file.type, size: file.size });
+      }
+      mutate(d => {
+        const e = d.enrollments.find(x => x.id === entry.id)!;
+        e.status = "Soumis"; e.submittedAt = new Date().toISOString();
+        e.submission = { files: resources, comment: comment.trim() }; delete e.score;
+      }, "Travail remis dans la démonstration.");
+      router.push("/etudiant/session/" + sessionId);
+    } catch { setError("Impossible de conserver les fichiers dans ce navigateur."); }
+    finally { setBusy(false); }
+  }
+  return <><PageHeader eyebrow="Travail à rendre" title={exercise.title} description={course.title} />
+    <section className="panel content-panel stack"><span className="timer">Temps simulé · {Math.floor(remaining / 60)} min {String(remaining % 60).padStart(2, "0")} s</span>
+      <p className="muted">Durée prévue · {duration} minutes · Date limite · {new Date(closes).toLocaleString("fr-FR")}</p>
+      <h2>Consigne</h2><p className="preserve-lines">{exercise.instructions}</p>
+      {exercise.format && <div className="note-box"><p className="preserve-lines">{exercise.format}</p></div>}
+      <h2>Remettre mon travail</h2>
+      <FileDrop accept={submissionPolicy.accept} hint={submissionPolicy.label} multiple onFile={add} />
+      {files.map((f, i) => <div className="resource-row" key={i}><FileText size={19} /><span><strong>{f.name}</strong><small>{f.type} · {fileSize(f.size)}</small></span>
+        <button className="btn btn-outline" onClick={() => setFiles(old => old.filter((_, j) => j !== i))}>Retirer</button></div>)}
+      <Field label="Commentaire facultatif"><textarea rows={4} value={comment} onChange={e => setComment(e.target.value)} /></Field>
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <div className="form-actions"><button className="btn btn-primary" disabled={!files.length || busy} onClick={() => setConfirm(true)}>{busy ? "Enregistrement…" : "Remettre mon travail"}</button></div>
+    </section>
+    {confirm && <Confirm title="Confirmer la remise ?" description={"Vous allez remettre " + files.length + " fichier(s)."} onClose={() => setConfirm(false)} onConfirm={() => void submit()} />}
+  </>;
+}
