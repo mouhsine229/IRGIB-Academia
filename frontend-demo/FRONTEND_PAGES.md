@@ -3,7 +3,7 @@
 ## Accès publics directs
 
 - `/` — première inscription étudiante par matricule.
-- `/connexion` — connexion étudiante seule, conservée pour compatibilité des anciens liens; aucune liste des espaces.
+- `/connexion` — redirection vers `/etudiant` pour compatibilité des anciens liens; aucune page ni liste des espaces.
 - `/admin` — connexion et espace administration. L’administration s’identifie par son e-mail institutionnel.
 - `/enseignant` — connexion et espace enseignant. L’identifiant est généré par l’administration.
 - `/enseignant/activation` — première activation du compte enseignant et définition de son mot de passe personnel.

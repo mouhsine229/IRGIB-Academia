@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, UserRound, X } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { rolePaths } from "@/lib/types";
@@ -22,7 +22,7 @@ export function AcademiaApp() {
   const [prefix, ...parts] = segments;
   let content;
   if (!prefix) content = <Welcome />;
-  else if (prefix === "connexion") content = <Login audience="STUDENT" />;
+  else if (prefix === "connexion") content = <LegacyConnectionRedirect />;
   else if (prefix === "enseignant" && parts[0] === "activation") content = <TeacherActivation />;
   else if (prefix === "mot-de-passe") content = <PasswordPage />;
   else if (prefix === "rejoindre") content = <JoinPage token={parts[0] ?? ""} />;
@@ -42,6 +42,15 @@ export function AcademiaApp() {
   return <>{content}<div className="toast-stack" aria-live="polite">{toasts.map(t => <div className={`toast toast-${t.tone}`} key={t.id}>
     {t.tone === "success" ? <CheckCircle2 size={19} /> : <AlertCircle size={19} />}<span>{t.message}</span><button aria-label="Fermer le message" onClick={() => dismiss(t.id)}><X size={16} /></button>
   </div>)}</div></>;
+}
+function LegacyConnectionRedirect() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const session = params.get("session");
+  useEffect(() => {
+    router.replace(session ? `/etudiant?session=${encodeURIComponent(session)}` : "/etudiant");
+  }, [router, session]);
+  return <div className="login-boot" role="status">Redirection vers la connexion étudiante…</div>;
 }
 function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
   const { signIn, notify } = useDemo();

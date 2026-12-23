@@ -10,7 +10,7 @@ Application institutionnelle Next.js connectée à Supabase. Les espaces sont s�
 - Étudiant : <https://irgib-academia.vercel.app/etudiant> — connexion par matricule ou e-mail.
 - Première inscription étudiant : <https://irgib-academia.vercel.app/> — vérification du matricule puis choix du mot de passe.
 
-`/connexion` ouvre uniquement la connexion étudiante pour compatibilité avec les anciens liens. Elle ne liste pas les espaces.
+`/connexion` redirige les anciens liens vers `/etudiant`; aucune page de sélection des espaces n’est publiée.
 
 ## Configuration locale
 
