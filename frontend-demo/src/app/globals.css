@@ -279,6 +279,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
 .login-brand-panel > small { color: var(--gold-light); letter-spacing: .12em; }
 .login-form-panel { display: grid; place-items: center; background: #fff; padding: 25px; }
 .login-inner { width: min(390px, 100%); }
+.login-admin .login-brand-panel { background: linear-gradient(145deg, #09264c, #174b82); }
+.login-teacher .login-brand-panel { background: linear-gradient(145deg, #073b4b, #087c83); }
+.login-admin .login-form-panel { border-top: 5px solid var(--gold); }
+.login-teacher .login-form-panel { border-top: 5px solid #12828a; }
+.login-boot { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f3f7fb; }
+.login-boot .loading-skeleton { width: min(420px, 90vw); height: 280px; }
 .login-inner h2 { font-size: 32px; }
 .login-inner > p, .demo-access p { color: var(--muted); margin: 5px 0 15px; }
 .login-inner form { display: flex; flex-direction: column; gap: 12px; }

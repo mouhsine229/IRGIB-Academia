@@ -29,20 +29,20 @@ export function AcademiaApp() {
     const requested = prefix === "admin" ? "ADMIN" : prefix === "enseignant" ? "TEACHER" : prefix === "etudiant" ? "STUDENT" : null;
     let page;
     if (!ready) page = <div className="loading-skeleton" aria-label="Chargement" />;
-    else if (requested && !authenticated) page = <Login />;
-    else if (requested && requested !== role) page = <><PageHeader title="Espace différent" description="Cette page appartient à un autre espace utilisateur." /><Link className="btn btn-primary" href={rolePaths[role]}>Revenir à mon espace</Link></>;
+    else if (requested && !authenticated) page = <Login audience={requested} />;
+    else if (requested && requested !== role) page = <Login audience={requested} />;
     else if (!prefix) page = <Dashboard />;
     else if (!requested) page = <><PageHeader title="Page introuvable" description="Cette adresse ne correspond à aucun écran." /><Link className="btn btn-primary" href={rolePaths[role]}>Retour à mon espace</Link></>;
     else if (role === "ADMIN") page = parts.length ? <AdminPages parts={parts} /> : <Dashboard />;
     else if (role === "TEACHER") page = <TeacherPages parts={parts} />;
     else page = <StudentPages parts={parts} />;
-    content = <AppShell><div key={path} className="page-enter">{page}</div></AppShell>;
+    content = requested && (!authenticated || requested !== role) ? page : <AppShell><div key={path} className="page-enter">{page}</div></AppShell>;
   }
   return <>{content}<div className="toast-stack" aria-live="polite">{toasts.map(t => <div className={`toast toast-${t.tone}`} key={t.id}>
     {t.tone === "success" ? <CheckCircle2 size={19} /> : <AlertCircle size={19} />}<span>{t.message}</span><button aria-label="Fermer le message" onClick={() => dismiss(t.id)}><X size={16} /></button>
   </div>)}</div></>;
 }
-function Login() {
+function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
   const { signIn, notify } = useDemo();
   const router = useRouter();
   const params = useSearchParams();
@@ -52,12 +52,22 @@ function Login() {
   const [forgot, setForgot] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  return <div className="login-layout">
+  const copy = audience === "ADMIN"
+    ? { className: "login-admin", eyebrow: "Accès institutionnel", title: "Espace administration", description: "Pilotez les cours, les classes et la vie pédagogique de l’établissement.", field: "Adresse e-mail institutionnelle", placeholder: "nom@irgib.africa", firstConnection: false }
+    : audience === "TEACHER"
+      ? { className: "login-teacher", eyebrow: "Espace pédagogique", title: "Espace enseignant", description: "Retrouvez vos cours, vos sessions et le suivi de vos étudiants.", field: "Adresse e-mail institutionnelle", placeholder: "nom@irgib.africa", firstConnection: false }
+      : audience === "STUDENT"
+        ? { className: "login-student", eyebrow: "Espace étudiant", title: "Espace étudiant", description: "Accédez à vos cours, vos travaux et vos résultats.", field: "Adresse e-mail ou matricule", placeholder: "Votre adresse e-mail ou matricule", firstConnection: true }
+        : { className: "login-generic", eyebrow: "Bienvenue", title: "Connexion", description: "Accédez à votre espace institutionnel.", field: "Adresse e-mail ou matricule", placeholder: "Votre identifiant", firstConnection: true };
+  return <div className={`login-layout ${copy.className}`}>
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
-      <h1>IRGIB Academia</h1><p>Le savoir organisé.<br />L’excellence partagée.</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
-    <section className="login-form-panel"><div className="login-inner"><div className="eyebrow">Bienvenue</div><h2>Connexion</h2><p>Accédez à votre espace institutionnel.</p>
+      <h1>{audience === "ADMIN" ? "Administration" : audience === "TEACHER" ? "Enseignement" : "IRGIB Academia"}</h1>
+      <p>{audience === "ADMIN" ? <>Une vision claire<br />pour toute l’institution.</> : audience === "TEACHER" ? <>Vos cours.<br />Vos étudiants. Votre suivi.</> : <>Le savoir organisé.<br />L’excellence partagée.</>}</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
+    <section className="login-form-panel"><div className="login-inner"><div className="eyebrow">{copy.eyebrow}</div><h2>{copy.title}</h2><p>{copy.description}</p>
       <form onSubmit={e => {
         e.preventDefault();
+        if (audience === "ADMIN" && !login.includes("@")) { setError("Utilisez l’adresse e-mail de l’administration."); return; }
+        if (audience === "TEACHER" && !login.includes("@")) { setError("Utilisez l’adresse e-mail institutionnelle de l’enseignant."); return; }
         setBusy(true); setError("");
         void signIn(login, password).then(role => {
           notify("Connexion réussie.", "success"); router.push(rolePaths[role]);
@@ -65,13 +75,13 @@ function Login() {
           setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
         }).finally(() => setBusy(false));
       }}>
-        <Field label="Identifiant ou matricule"><input required value={login} onChange={e => setLogin(e.target.value)} placeholder="Votre identifiant" /></Field>
+        <Field label={copy.field}><input required type={audience === "ADMIN" || audience === "TEACHER" ? "email" : "text"} value={login} onChange={e => setLogin(e.target.value)} placeholder={copy.placeholder} autoComplete="username" /></Field>
         <Field label="Mot de passe"><span className="password-input"><input required type={visible ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Masquer" : "Afficher"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></Field>
         <div className="login-options"><label><input type="checkbox" /> Se souvenir de moi</label><button type="button" className="text-link" onClick={() => setForgot(true)}>Mot de passe oublié ?</button></div>
         {error && <p className="field-error" role="alert">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Ouverture…" : "Se connecter"} <ArrowRight size={16} /></button>
       </form>
-      <Link className="text-link" href={`/?session=${encodeURIComponent(params.get("session") ?? "")}`}>Première connexion avec mon matricule <ArrowRight size={15} /></Link>
+      {copy.firstConnection && <Link className="text-link" href={`/?session=${encodeURIComponent(params.get("session") ?? "")}`}>Première connexion avec mon matricule <ArrowRight size={15} /></Link>}
     </div></section>
     {forgot && <Modal title="Mot de passe oublié" onClose={() => setForgot(false)}><p>Pour réinitialiser votre mot de passe, contactez l’administration de votre établissement.</p><button className="btn btn-primary" onClick={() => setForgot(false)}>Compris</button></Modal>}
   </div>;
