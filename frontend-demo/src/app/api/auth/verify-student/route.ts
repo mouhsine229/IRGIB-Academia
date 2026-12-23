@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { allowActivation, serviceClient } from "@/lib/supabase/server";
+import { allowActivation, logServerRouteError, serviceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -15,6 +15,7 @@ export async function POST(request: Request) {
     if (!row || row.active !== true || row.claimed_by) return NextResponse.json({ error: "Matricule non reconnu. Vérifiez-le ou rapprochez-vous de l’administration." }, { status: 404 });
     return NextResponse.json({ firstName: String(row.first_name ?? ""), lastName: String(row.last_name ?? "") });
   } catch (error) {
+    logServerRouteError("verify-student", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Vérification temporairement indisponible." }, { status: 503 });
   }
 }

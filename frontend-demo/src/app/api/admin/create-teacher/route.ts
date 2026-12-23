@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { serviceClient } from "@/lib/supabase/server";
+import { logServerRouteError, serviceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     if (error || !data.user) return NextResponse.json({ error: "Cette adresse ou ce matricule existe déjà, ou le compte n’a pas pu être créé." }, { status: 409 });
     return NextResponse.json({ id: data.user.id }, { status: 201 });
   } catch (error) {
+    logServerRouteError("create-teacher", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Création du compte indisponible." }, { status: 503 });
   }
 }

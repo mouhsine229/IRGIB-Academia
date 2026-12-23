@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { allowActivation, serviceClient, studentAuthEmail } from "@/lib/supabase/server";
+import { allowActivation, logServerRouteError, serviceClient, studentAuthEmail } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database";
 
 export const runtime = "nodejs";
@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ accessToken: signedIn.session.access_token, refreshToken: signedIn.session.refresh_token });
   } catch (error) {
+    logServerRouteError("activate-student", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Activation temporairement indisponible." }, { status: 503 });
   }
 }

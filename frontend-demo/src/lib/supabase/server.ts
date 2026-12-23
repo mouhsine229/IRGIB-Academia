@@ -14,6 +14,15 @@ export function studentAuthEmail(matricule: string) {
   return `${encodeURIComponent(matricule.trim().toLowerCase())}@students.irgib.africa`;
 }
 
+export function logServerRouteError(route: string, error: unknown) {
+  const candidate = error && typeof error === "object" ? error as { code?: unknown; message?: unknown; name?: unknown } : null;
+  console.error(`[${route}] Supabase request failed`, {
+    name: error instanceof Error ? error.name : typeof candidate?.name === "string" ? candidate.name : "UnknownError",
+    code: typeof candidate?.code === "string" ? candidate.code : undefined,
+    message: error instanceof Error ? error.message : typeof candidate?.message === "string" ? candidate.message : "Unknown server error",
+  });
+}
+
 export async function allowActivation(request: Request) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("Le service serveur Supabase doit être configuré.");
