@@ -31,7 +31,7 @@ const courses: Course[] = courseNames.map(([title, subject, level], i) => ({
     { id: `question-${i}-1`, prompt: "Quelle est la moyenne de 2, 4 et 6 ?", options: ["3", "4", "6"], answer: 1, feedback: "La somme vaut 12, puis 12 ÷ 3 = 4." },
     { id: `question-${i}-2`, prompt: "Vrai ou faux. Il faut vérifier la cohérence d’un résultat.", options: ["Vrai", "Faux"], answer: 0, feedback: "Cette vérification permet de repérer des erreurs." },
   ],
-  resources: [{ id: `resource-${i}`, name: "Support de démonstration.pdf", type: "application/pdf", size: 1024, preview: "/demo-support.pdf" }],
+  resources: [{ id: `resource-${i}`, name: "Support de cours.pdf", type: "application/pdf", size: 1024, preview: "/demo-support.pdf" }],
 }));
 export function createDemoData(): DemoData {
   const classes = programClasses();

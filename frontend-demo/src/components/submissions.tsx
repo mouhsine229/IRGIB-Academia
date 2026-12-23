@@ -67,7 +67,7 @@ export function EssaySubmission({ course, entry, sessionId, duration, closes }: 
         mutate(d => {
           const e = d.enrollments.find(x => x.id === entryId)!;
           e.status = "Expiré"; e.submittedAt = new Date().toISOString(); delete e.score;
-        }, "Temps de remise simulé écoulé.");
+        }, "La période de remise est terminée.");
         router.push("/etudiant/session/" + sessionId);
       }
     };
@@ -97,13 +97,13 @@ export function EssaySubmission({ course, entry, sessionId, duration, closes }: 
         const e = d.enrollments.find(x => x.id === entry.id)!;
         e.status = "Soumis"; e.submittedAt = new Date().toISOString();
         e.submission = { files: resources, comment: comment.trim() }; delete e.score;
-      }, "Travail remis dans la démonstration.");
+      }, "Travail remis.");
       router.push("/etudiant/session/" + sessionId);
-    } catch { setError("Impossible de conserver les fichiers dans ce navigateur."); }
+    } catch { setError("Impossible d’enregistrer les fichiers."); }
     finally { setBusy(false); }
   }
   return <><PageHeader eyebrow="Travail à rendre" title={exercise.title} description={course.title} />
-    <section className="panel content-panel stack"><span className="timer">Temps simulé · {Math.floor(remaining / 60)} min {String(remaining % 60).padStart(2, "0")} s</span>
+    <section className="panel content-panel stack"><span className="timer">Temps restant · {Math.floor(remaining / 60)} min {String(remaining % 60).padStart(2, "0")} s</span>
       <p className="muted">Durée prévue · {duration} minutes · Date limite · {new Date(closes).toLocaleString("fr-FR")}</p>
       <h2>Consigne</h2><p className="preserve-lines">{exercise.instructions}</p>
       {exercise.format && <div className="note-box"><p className="preserve-lines">{exercise.format}</p></div>}

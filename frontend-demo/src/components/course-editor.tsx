@@ -141,9 +141,9 @@ export function CourseEditor({ id }: { id?: string }) {
           d.enrollments = d.enrollments.filter(e => e.sessionId !== session.id || d.people.some(p => p.id === e.studentId && p.classId === targetGroup.id));
           d.people.filter(p => p.role === "STUDENT" && p.classId === targetGroup.id).forEach(p => enrollExistingCourses(d, p.id));
         } else publishSession(d, session);
-      }, id ? "Cours modifié dans la démonstration." : "Cours publié dans la démonstration.");
+      }, id ? "Cours modifié." : "Cours publié.");
       setSuccess(session);
-    } catch { setError("Impossible d’enregistrer le support dans ce navigateur."); }
+    } catch { setError("Impossible d’enregistrer le support."); }
     finally { setBusy(false); }
   }
   if (id && !original) return <PageHeader title="Cours introuvable" />;
@@ -167,7 +167,7 @@ export function CourseEditor({ id }: { id?: string }) {
         </div>
         {program && !programCycles(program).length && <p className="field-error" role="status">Aucun cycle configuré pour cette filière.</p>}
         {program && cycle && !programYears(program, cycle).length && <p className="field-error" role="status">Aucune année configurée pour ce cycle.</p>}
-        {program && cycle && year > 0 && !targetGroup && <p className="field-error" role="status">Aucune formation de démonstration ne correspond à cette combinaison.</p>}
+        {program && cycle && year > 0 && !targetGroup && <p className="field-error" role="status">Aucune formation ne correspond à cette combinaison.</p>}
         {targetGroup && <p className="note-box" role="status">{audience ? audience + " étudiant(s) correspondent à cette formation." : "Aucun étudiant ne correspond actuellement à cette formation. Les futurs inscrits pourront retrouver le cours."}</p>}
         <fieldset className="teacher-picker"><legend>Enseignant responsable</legend><div className="teacher-options">
           {data.people.filter(p => p.role === "TEACHER" && p.active).map(p => <label className={teacher === p.id ? "chosen" : ""} key={p.id}>
@@ -235,7 +235,7 @@ export function CourseEditor({ id }: { id?: string }) {
         {step > 0 ? <button className="btn btn-outline" onClick={() => go(step - 1)}><ArrowLeft size={16} /> Précédent</button>
           : <button className="btn btn-outline" onClick={() => router.push("/admin/cours")}>Retour aux cours</button>}
         {step < 4 ? <button className="btn btn-primary" onClick={next}>Continuer <ArrowRight size={16} /></button>
-          : <button className="btn btn-primary" disabled={busy} onClick={() => void publish()}>{busy ? "Enregistrement local…" : "Publier le cours"} <Check size={16} /></button>}
+          : <button className="btn btn-primary" disabled={busy} onClick={() => void publish()}>{busy ? "Enregistrement…" : "Publier le cours"} <Check size={16} /></button>}
       </div>
     </section>
     {programOpen && <Modal title="Choisir une filière" description="Sélectionnez la filière destinataire du cours." onClose={() => setProgramOpen(false)}>
@@ -243,8 +243,8 @@ export function CourseEditor({ id }: { id?: string }) {
     </Modal>}
     {removeIndex !== null && <Confirm title="Supprimer cette question ?" description={"La question " + (removeIndex + 1) + " sera retirée."}
       onClose={() => setRemoveIndex(null)} onConfirm={() => { setQuestions(old => old.filter((_, i) => i !== removeIndex)); setIndex(Math.max(0, Math.min(removeIndex, questions.length - 2))); setAttempted(false); }} />}
-    {success && <Modal title="Cours publié en démonstration" onClose={() => router.push("/admin/cours/" + success.courseId)}>
-      <p>Le cours est attribué à l’enseignant. {audience ? audience + " étudiant(s) correspondent à la formation dans ce navigateur." : "Aucun étudiant ne correspond encore à cette formation."}</p><LinkShare token={success.token} />
+    {success && <Modal title="Cours publié" onClose={() => router.push("/admin/cours/" + success.courseId)}>
+      <p>Le cours est attribué à l’enseignant. {audience ? audience + " étudiant(s) sont inscrits à cette formation." : "Aucun étudiant ne correspond encore à cette formation."}</p><LinkShare token={success.token} />
       <div className="form-actions"><button className="btn btn-primary" onClick={() => router.push("/admin/cours/" + success.courseId)}>Voir le cours</button></div>
     </Modal>}
   </>;

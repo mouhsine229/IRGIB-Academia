@@ -73,11 +73,6 @@ svg { flex-shrink: 0; }
 .breadcrumbs { color: var(--muted); gap: 10px; font-size: 13px; min-width: 0; }
 .breadcrumbs strong { color: var(--text); font-weight: 650; white-space: nowrap; }
 .top-actions { gap: 16px; }
-.demo-hint { color: var(--muted); font-size: 11px; }
-.demo-menu { position: relative; }
-.demo-menu summary { list-style: none; display: flex; align-items: center; gap: 8px; color: var(--institution); border: 1px solid #dce5ed; border-radius: 24px; padding: 7px 12px; background: #f8fafc; font-size: 12px; font-weight: 650; }
-.demo-menu summary::-webkit-details-marker { display: none; }
-.demo-indicator { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px #c7a66a26; }
 .dropdown { position: absolute; right: 0; top: calc(100% + 9px); width: 230px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 7px 7px; box-shadow: 0 12px 35px #10294b25; z-index: 30; }
 .dropdown-caption { color: var(--muted); }
 .dropdown-note { color: var(--muted); font-size: 11px; padding: 0 9px 8px; }
@@ -325,14 +320,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
   .workspace { margin-left: 0; }
   .topbar { justify-content: flex-start; }
   .top-actions { margin-left: auto; }
-  .demo-hint { display: none; }
 }
 @media (max-width: 600px) {
   .main-content { padding: 20px 14px 25px; }
   .topbar { min-height: 58px; padding: 0 12px; gap: 8px; }
   .breadcrumbs span, .breadcrumbs > svg, .top-avatar { display: none; }
   .top-actions { gap: 5px; }
-  .demo-menu summary { padding: 6px 8px; font-size: 11px; }
   .page-header { align-items: flex-start; flex-direction: column; margin-bottom: 16px; }
   .welcome-banner { min-height: 150px; padding: 17px; align-items: flex-start; flex-direction: column; gap: 10px; }
   .hero-art { width: 55%; opacity: .55; }

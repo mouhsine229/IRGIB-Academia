@@ -70,7 +70,7 @@ function DemoTimer({ startedAt, duration, onExpire }: { startedAt: number; durat
     return () => window.clearInterval(interval);
   }, [startedAt, duration, onExpire]);
   const value = seconds ?? duration * 60;
-  return <span className="timer"><Clock3 size={16} /> Temps simulé · {String(Math.floor(value / 60)).padStart(2, "0")}:{String(value % 60).padStart(2, "0")}</span>;
+  return <span className="timer"><Clock3 size={16} /> Temps restant · {String(Math.floor(value / 60)).padStart(2, "0")}:{String(value % 60).padStart(2, "0")}</span>;
 }
 function Reader({ id }: { id: string }) {
   const { data, mutate } = useDemo();
@@ -81,7 +81,7 @@ function Reader({ id }: { id: string }) {
   const enrollmentId = enrollment?.id;
   const expire = useCallback(() => {
     if (!enrollmentId) return;
-    mutate(d => { const item = d.enrollments.find(x => x.id === enrollmentId)!; item.status = "Expiré"; item.submittedAt = new Date().toISOString(); }, "Temps de lecture simulé écoulé.");
+    mutate(d => { const item = d.enrollments.find(x => x.id === enrollmentId)!; item.status = "Expiré"; item.submittedAt = new Date().toISOString(); }, "Temps de lecture écoulé.");
   }, [enrollmentId, mutate]);
   if (!session || !course || !enrollment) return <Missing />;
   const e = enrollment;
@@ -91,20 +91,20 @@ function Reader({ id }: { id: string }) {
   const complete = checks.every(q => e.checks[q.id] !== undefined);
   const finished = e.status === "Soumis" || e.status === "Expiré";
   const update = (fn: (item: Enrollment) => void, message?: string) => mutate(d => { fn(d.enrollments.find(x => x.id === e.id)!); }, message);
-  if (["Annulée", "Archivée", "Planifiée"].includes(session.status)) return <><PageHeader title="Session indisponible" description={`Cette session est ${session.status.toLowerCase()} dans la démonstration.`} /><Link className="btn btn-outline" href="/etudiant/mes-cours">Retour à mes cours</Link></>;
+  if (["Annulée", "Archivée", "Planifiée"].includes(session.status)) return <><PageHeader title="Session indisponible" description={`Cette session est ${session.status.toLowerCase()} .`} /><Link className="btn btn-outline" href="/etudiant/mes-cours">Retour à mes cours</Link></>;
   if (course.delivery === "Document") return <>
     <PageHeader eyebrow="Cours attribué" title={course.title} description={`${course.program ?? course.subject} · ${personName(data, session.teacherId)}`}
       action={e.startedAt && e.status === "Lecture en cours" ? <DemoTimer startedAt={e.startedAt} duration={session.duration} onExpire={expire} /> : undefined} />
     <section className="panel content-panel"><div className="panel-heading"><h2>Document pédagogique</h2><Badge>{course.exercise?.type === "EXPOSE" ? submissionStatus(e, course) : e.status}</Badge></div>
       <div className="identity-line"><TeacherAvatar person={data.people.find(p => p.id === session.teacherId)} /><span>{personName(data, session.teacherId)}</span></div>
       <p className="muted">Durée attribuée · {session.duration} minutes · Clôture · {new Date(session.closes).toLocaleString("fr-FR")}</p>{course.description && <p>{course.description}</p>}
-      {e.status === "À commencer" ? <button className="btn btn-primary" onClick={() => update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée en démo.")}>Commencer la lecture</button>
+      {e.status === "À commencer" ? <button className="btn btn-primary" onClick={() => update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée.")}>Commencer la lecture</button>
         : <>{course.resources.map(r => <DocumentViewer key={r.id} resource={r} />)}
           {e.status === "Lecture en cours" && <button className="btn btn-primary" onClick={() => {
             if (course.exercise) {
               update(item => { item.status = "Évaluation en cours"; item.section = 1; });
               router.push("/etudiant/session/" + id + "/evaluation");
-            } else update(item => { item.status = "Lecture terminée"; item.section = 1; item.submittedAt = new Date().toISOString(); }, "Lecture terminée en démo.");
+            } else update(item => { item.status = "Lecture terminée"; item.section = 1; item.submittedAt = new Date().toISOString(); }, "Lecture terminée.");
           }}>{course.exercise ? "Accéder à l’exercice" : "Marquer la lecture comme terminée"}</button>}
           {e.status === "Évaluation en cours" && <Link className="btn btn-primary" href={"/etudiant/session/" + id + "/evaluation"}>Reprendre l’exercice</Link>}
           {e.submission && <div className="recap-block"><h3>Travail remis</h3><SubmittedFiles entry={e} /></div>}
@@ -114,8 +114,8 @@ function Reader({ id }: { id: string }) {
   return <>
     <PageHeader eyebrow="Lecteur de cours" title={course.title} description={`${course.subject} · ${personName(data, session.teacherId)}`}
       action={e.startedAt && e.status !== "Soumis" && e.status !== "Expiré" ? <DemoTimer startedAt={e.startedAt} duration={session.duration} onExpire={expire} /> : undefined} />
-    {e.status === "À commencer" ? <section className="panel content-panel"><Badge>{session.status}</Badge><h2>Prêt à commencer ?</h2><p>La lecture et l’évaluation partagent une durée de {session.duration} minutes dans cette simulation.</p>
-      <button className="btn btn-primary" onClick={() => update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée en démo.")}>Commencer la lecture <ArrowRight size={16} /></button></section>
+    {e.status === "À commencer" ? <section className="panel content-panel"><Badge>{session.status}</Badge><h2>Prêt à commencer ?</h2><p>Vous disposez de {session.duration} minutes pour la lecture et l’évaluation.</p>
+      <button className="btn btn-primary" onClick={() => update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée.")}>Commencer la lecture <ArrowRight size={16} /></button></section>
       : <div className="reader-grid">
         <aside className="panel reader-nav"><h2>Chapitres</h2><Progress value={Math.min(100, e.section / Math.max(1, course.sections.length) * 100)} label="Lecture" />
           {course.sections.map((s, i) => <button className={i === chapter ? "chapter-active" : ""} key={s.id} onClick={() => setIndex(i)}><span>{String(i + 1).padStart(2, "0")}</span>{s.title}</button>)}
@@ -130,7 +130,7 @@ function Reader({ id }: { id: string }) {
           <div className="form-actions"><button className="btn btn-outline" disabled={chapter === 0} onClick={() => setIndex(chapter - 1)}><ArrowLeft size={16} /> Précédent</button>
             {chapter < course.sections.length - 1 ? <button className="btn btn-primary" disabled={!complete && !finished} onClick={() => { update(item => { item.section = Math.max(item.section, chapter + 1); }); setIndex(chapter + 1); }}>Suivant <ArrowRight size={16} /></button>
               : !finished && <button className="btn btn-primary" disabled={!complete || course.sections.some(s => course.questions.some(q => q.sectionId === s.id && e.checks[q.id] === undefined))} onClick={() => {
-                update(item => { item.section = course.sections.length; item.status = "Évaluation en cours"; }, "Lecture terminée en démo.");
+                update(item => { item.section = course.sections.length; item.status = "Évaluation en cours"; }, "Lecture terminée.");
                 router.push(`/etudiant/session/${id}/evaluation`);
               }}>Accéder à l’évaluation <ArrowRight size={16} /></button>}
           </div>
@@ -140,7 +140,7 @@ function Reader({ id }: { id: string }) {
     <section className="panel content-panel"><h2>Supports pédagogiques</h2>{course.resources.length ? course.resources.map(r => <div className="resource-row" key={r.id}><FileText size={19} /><span><strong>{r.name}</strong><small>{r.type} · {Math.ceil(r.size / 1024)} Ko</small></span><button className="btn btn-outline" onClick={() => setPreview(r.id)}>Consulter</button></div>) : <p className="muted">Aucun support associé.</p>}</section>
     {preview && <Modal title={course.resources.find(r => r.id === preview)?.name ?? "Support"} onClose={() => setPreview(null)}>
       {course.resources.find(r => r.id === preview)?.preview ? <iframe className="preview-frame" title="Aperçu du support" src={course.resources.find(r => r.id === preview)?.preview} />
-        : <p>Fiche de synthèse de démonstration. Revoyez les notions et les exemples présentés dans les chapitres du cours.</p>}
+        : <p>Consultez les notions et les exemples présentés dans les chapitres du cours. Revoyez les notions et les exemples présentés dans les chapitres du cours.</p>}
     </Modal>}
   </>;
 }
@@ -151,7 +151,6 @@ function Evaluation({ id }: { id: string }) {
   const [index, setIndex] = useState(0);
   const [confirm, setConfirm] = useState(false);
   const [seconds, setSeconds] = useState<number | null>(null);
-  const [simulatedExpiry, setSimulatedExpiry] = useState(false);
   const duration = session?.duration ?? 0;
   const startedAt = enrollment?.startedAt;
   useEffect(() => {
@@ -164,16 +163,15 @@ function Evaluation({ id }: { id: string }) {
   if (course.exercise?.type === "EXPOSE") return <EssaySubmission course={course} entry={enrollment} sessionId={id} duration={session.duration} closes={session.closes} />;
   const questions = course.questions.filter(q => !q.sectionId);
   const question = questions[index];
-  const expired = seconds === 0 || simulatedExpiry;
+  const expired = seconds === 0;
   const submit = (expire = false) => {
     const total = questions.reduce((sum, q) => sum + (q.points ?? 1), 0);
     const earned = questions.reduce((sum, q) => sum + (enrollment.answers[q.id] === q.answer ? q.points ?? 1 : 0), 0);
     const score = total ? Math.round(20 * earned / total * 100) / 100 : 0;
-    mutate(d => { const item = d.enrollments.find(e => e.id === enrollment.id)!; item.status = expire ? "Expiré" : "Soumis"; item.score = score; item.submittedAt = new Date().toISOString(); }, expire ? "Temps simulé écoulé." : "Évaluation soumise dans la démo.");
+    mutate(d => { const item = d.enrollments.find(e => e.id === enrollment.id)!; item.status = expire ? "Expiré" : "Soumis"; item.score = score; item.submittedAt = new Date().toISOString(); }, expire ? "Temps écoulé." : "Évaluation soumise.");
     router.push("/etudiant/resultats");
   };
-  return <><PageHeader eyebrow="Évaluation simulée" title={course.title} description="Répondez aux questions avant la fin du temps simulé." />
-    <div className="info-box">Le chronomètre est une simulation locale. La validation serveur sera traitée lors de l’intégration.</div>
+  return <><PageHeader eyebrow="Évaluation" title={course.title} description="Répondez aux questions dans le temps imparti." />
     <section className="panel editor-panel"><div className="panel-heading"><strong>Question {index + 1} sur {questions.length}</strong>
       <span className="timer"><Clock3 size={16} /> {String(Math.floor((seconds ?? duration * 60) / 60)).padStart(2, "0")}:{String((seconds ?? duration * 60) % 60).padStart(2, "0")}</span></div>
       <Progress value={questions.length ? Object.keys(enrollment.answers).filter(k => questions.some(q => q.id === k)).length / questions.length * 100 : 0} label="Questions renseignées" />
@@ -183,9 +181,9 @@ function Evaluation({ id }: { id: string }) {
       <div className="form-actions"><button className="btn btn-outline" disabled={index === 0} onClick={() => setIndex(index - 1)}>Précédent</button>
         <button className="btn btn-outline" disabled={index >= questions.length - 1} onClick={() => setIndex(index + 1)}>Suivant</button>
         <button className="btn btn-primary" onClick={() => setConfirm(true)}>Soumettre mes réponses</button>
-        <button className="btn btn-ghost" onClick={() => setSimulatedExpiry(true)} disabled={expired}>Terminer le temps simulé</button></div>
+      </div>
       {expired && <div className="info-box">Temps écoulé. <button className="btn btn-outline" onClick={() => submit(true)}>Voir le résultat</button></div>}
     </section>
-    {confirm && <Confirm title="Confirmer la remise ?" description={`Vous avez renseigné ${Object.keys(enrollment.answers).length} question(s) sur ${questions.length}. La remise sera enregistrée dans la démonstration.`} onClose={() => setConfirm(false)} onConfirm={() => submit(expired)} />}
+    {confirm && <Confirm title="Confirmer la remise ?" description={`Vous avez renseigné ${Object.keys(enrollment.answers).length} question(s) sur ${questions.length}. Confirmez-vous la soumission ?`} onClose={() => setConfirm(false)} onConfirm={() => submit(expired)} />}
   </>;
 }

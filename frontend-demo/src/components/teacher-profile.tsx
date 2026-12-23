@@ -47,9 +47,9 @@ export function PhotoEditor({ person, onSaved }: { person: Person; onSaved?: () 
       const key = uid("photo");
       await saveDemoFile(key, file);
       const photo: Resource = { id: key, fileKey: key, name: file.name, type: file.type, size: file.size };
-      mutate(d => { d.people.find(p => p.id === person.id)!.photo = photo; }, "Photo enregistrée dans la démonstration.");
+      mutate(d => { d.people.find(p => p.id === person.id)!.photo = photo; }, "Photo enregistrée.");
       setFile(null); setPreview(""); setError(""); onSaved?.();
-    } catch { setError("Impossible d’enregistrer la photo dans ce navigateur."); }
+    } catch { setError("Impossible d’enregistrer la photo."); }
     finally { setBusy(false); }
   }
   return <div className="photo-editor">

@@ -37,7 +37,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           setPersonId(current.current.people.find(p => p.id === savedPerson && p.role === savedRole)?.id ?? identities[savedRole]);
         }
       } catch {
-        setToasts([{ id: ++counter.current, tone: "warning", message: "Les données locales sont indisponibles. La démonstration utilise les données initiales." }]);
+        setToasts([{ id: ++counter.current, tone: "warning", message: "Les informations enregistrées sont indisponibles. Réessayez plus tard." }]);
       }
       setReady(true);
     }, 0);

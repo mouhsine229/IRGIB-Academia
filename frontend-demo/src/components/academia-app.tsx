@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, GraduationCap, LockKeyhole, ShieldCheck, UserRound, UsersRound, X } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, UserRound, X } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
-import { identities, roleLabels, rolePaths, type Role } from "@/lib/types";
+import { rolePaths } from "@/lib/types";
 import { classNames, enrollExistingCourses } from "@/lib/demo-repository";
 import { AppShell, BrandLogo } from "./app-shell";
 import { AdminPages } from "./admin-pages";
@@ -28,7 +28,7 @@ export function AcademiaApp() {
     const requested = prefix === "admin" ? "ADMIN" : prefix === "enseignant" ? "TEACHER" : prefix === "etudiant" ? "STUDENT" : null;
     let page;
     if (!ready && prefix && requested !== role) page = <div className="loading-skeleton" aria-label="Chargement" />;
-    else if (requested && requested !== role) page = <><PageHeader title="Espace différent" description="Ce profil de démonstration utilise un autre espace." /><Link className="btn btn-primary" href={rolePaths[role]}>Revenir à mon espace</Link></>;
+    else if (requested && requested !== role) page = <><PageHeader title="Espace différent" description="Cette page appartient à un autre espace utilisateur." /><Link className="btn btn-primary" href={rolePaths[role]}>Revenir à mon espace</Link></>;
     else if (!prefix) page = <Dashboard />;
     else if (!requested) page = <><PageHeader title="Page introuvable" description="Cette adresse ne correspond à aucun écran." /><Link className="btn btn-primary" href={rolePaths[role]}>Retour à mon espace</Link></>;
     else if (role === "ADMIN") page = parts.length ? <AdminPages parts={parts} /> : <Dashboard />;
@@ -50,11 +50,10 @@ function Login() {
   const [forgot, setForgot] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  function enter(role: Role, personId?: string) {
-    const id = personId ?? identities[role];
-    chooseRole(role, id); notify("Profil de démonstration ouvert.", "info");
+  function enter(person: (typeof data.people)[number]) {
+    chooseRole(person.role, person.id); notify("Connexion réussie.", "success");
     const session = params.get("session");
-    router.push(role === "STUDENT" && session && data.enrollments.some(e => e.studentId === id && e.sessionId === session) ? `/etudiant/session/${session}` : rolePaths[role]);
+    router.push(person.role === "STUDENT" && session && data.enrollments.some(e => e.studentId === person.id && e.sessionId === session) ? `/etudiant/session/${session}` : rolePaths[person.role]);
   }
   return <div className="login-layout">
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
@@ -63,9 +62,9 @@ function Login() {
       <form onSubmit={e => {
         e.preventDefault();
         const person = data.people.find(p => p.code.toLowerCase() === login.trim().toLowerCase() && p.active);
-        if (!person || !password) { setError("Identifiant de démonstration inconnu ou champ manquant."); return; }
+        if (!person || !password) { setError("Identifiant ou mot de passe incorrect."); return; }
         if (person.role === "STUDENT" && !person.registered) { setError("Première connexion requise. Activez votre accès avec votre matricule ci-dessous."); return; }
-        setBusy(true); window.setTimeout(() => { setBusy(false); enter(person.role, person.id); }, 250);
+        setBusy(true); window.setTimeout(() => { setBusy(false); enter(person); }, 250);
       }}>
         <Field label="Identifiant ou matricule"><input required value={login} onChange={e => setLogin(e.target.value)} placeholder="Votre identifiant" /></Field>
         <Field label="Mot de passe"><span className="password-input"><input required type={visible ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Masquer" : "Afficher"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></Field>
@@ -73,13 +72,9 @@ function Login() {
         {error && <p className="field-error" role="alert">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Ouverture…" : "Se connecter"} <ArrowRight size={16} /></button>
       </form>
-      <div className="demo-access"><div className="section-kicker">Accès de démonstration</div><p>Ouvrez directement un profil fictif.</p>
-        {(["ADMIN", "TEACHER", "STUDENT"] as Role[]).map(r => { const Icon = r === "ADMIN" ? ShieldCheck : r === "TEACHER" ? UsersRound : GraduationCap; return <button key={r} onClick={() => enter(r)}><Icon size={19} />{roleLabels[r]}<ArrowRight size={16} /></button>; })}
-      </div>
       <Link className="text-link" href={`/?session=${encodeURIComponent(params.get("session") ?? "")}`}>Première connexion avec mon matricule <ArrowRight size={15} /></Link>
-      <p className="muted">Mode de démonstration · aucune donnée transmise au serveur.</p>
     </div></section>
-    {forgot && <Modal title="Mot de passe oublié" onClose={() => setForgot(false)}><p>Cette démonstration ne transmet aucun message. Dans un contexte institutionnel, contactez votre administration.</p><button className="btn btn-primary" onClick={() => setForgot(false)}>Compris</button></Modal>}
+    {forgot && <Modal title="Mot de passe oublié" onClose={() => setForgot(false)}><p>Pour réinitialiser votre mot de passe, contactez l’administration de votre établissement.</p><button className="btn btn-primary" onClick={() => setForgot(false)}>Compris</button></Modal>}
   </div>;
 }
 function Welcome() {
@@ -106,12 +101,12 @@ function Welcome() {
     mutate(d => {
       const p = d.people.find(p => p.id === personId)!; p.registered = true;
       enrollExistingCourses(d, personId);
-    }, "Inscription simulée avec succès.");
+    }, "Inscription confirmée.");
     chooseRole("STUDENT", personId); setDone(true); setError("");
     const session = params.get("session");
     window.setTimeout(() => {
       const enrolled = session && data.enrollments.some(e => e.studentId === personId && e.sessionId === session);
-      notify("Bienvenue dans votre espace de démonstration.");
+      notify("Bienvenue dans votre espace étudiant.");
       router.push(enrolled ? `/etudiant/session/${session}` : "/etudiant");
     }, 800);
   }
@@ -131,7 +126,6 @@ function Welcome() {
             {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary">Terminer l’inscription <ArrowRight size={16} /></button>
             <button type="button" className="btn btn-ghost" onClick={() => { setPersonId(""); setError(""); }}>Modifier le matricule</button></form></>}
       <div className="demo-access"><div className="section-kicker">Déjà inscrit</div><Link className="btn btn-outline" href={`/connexion?session=${encodeURIComponent(params.get("session") ?? "")}`}>Me connecter <ArrowRight size={16} /></Link></div>
-      <p className="muted">Mode de démonstration · matricule fictif de départ ETU-001. Aucun mot de passe n’est conservé.</p>
     </div></section>
   </div>;
 }
@@ -142,11 +136,11 @@ function PasswordPage() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
-  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader title="Changer le mot de passe" description="Simulation locale du changement de mot de passe." />
-    <form onSubmit={e => { e.preventDefault(); if (password.length < 8 || password !== confirmation) { setError("Utilisez au moins 8 caractères et confirmez le même mot de passe."); return; } notify("Changement simulé. Aucun mot de passe conservé."); router.push(rolePaths[role]); }}>
+  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader title="Changer le mot de passe" description="Saisissez votre mot de passe actuel puis choisissez un nouveau mot de passe." />
+    <form onSubmit={e => { e.preventDefault(); if (password.length < 8 || password !== confirmation) { setError("Utilisez au moins 8 caractères et confirmez le même mot de passe."); return; } notify("Mot de passe modifié."); router.push(rolePaths[role]); }}>
       <div className="stack"><Field label="Mot de passe actuel"><input required type="password" value={current} onChange={e => setCurrent(e.target.value)} /></Field>
         <Field label="Nouveau mot de passe"><input required type="password" value={password} onChange={e => setPassword(e.target.value)} /></Field>
-        <div className="info-box">Robustesse simulée · {password.length >= 12 ? "Élevée" : password.length >= 8 ? "Acceptable" : "À compléter"} · 8 caractères minimum</div>
+        <div className="info-box">Robustesse · {password.length >= 12 ? "Élevée" : password.length >= 8 ? "Acceptable" : "À compléter"} · 8 caractères minimum</div>
         <Field label="Confirmation"><input required type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></Field>
         {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary"><LockKeyhole size={16} /> Confirmer</button></div>
     </form></section></div>;
@@ -157,7 +151,7 @@ function JoinPage({ token }: { token: string }) {
   const session = data.sessions.find(s => s.token === token && !["Annulée", "Archivée"].includes(s.status));
   const course = data.courses.find(c => c.id === session?.courseId);
   const enrolled = session && role === "STUDENT" && data.enrollments.some(e => e.sessionId === session.id && e.studentId === personId);
-  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader eyebrow="Lien de démonstration" title={course?.title ?? "Lien indisponible"} description={session ? "Présentation de la session pédagogique." : "Ce lien est invalide ou la session n’est plus disponible."} />
+  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader eyebrow="Accès au cours" title={course?.title ?? "Lien indisponible"} description={session ? "Présentation de la session pédagogique." : "Ce lien est invalide ou la session n’est plus disponible."} />
     {session && <><p>Enseignant · {data.people.find(p => p.id === session.teacherId)?.first} {data.people.find(p => p.id === session.teacherId)?.last}</p>
       <p>Classes · {classNames(data, session.classIds)}</p>
       <p>Durée · {session.duration} minutes</p><p>Ouverture · {session.opens.replace("T", " à ")} · Clôture · {session.closes.replace("T", " à ")}</p>

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Activity, ArrowLeftRight, BarChart3, Bell, BookMarked, BookOpen, CalendarDays,
-  ChevronDown, ChevronRight, GraduationCap, LayoutDashboard, LogOut,
+  BarChart3, Bell, BookMarked, BookOpen, CalendarDays,
+  ChevronRight, GraduationCap, LayoutDashboard, LogOut,
   Menu, UserRound, Users, UsersRound, X, type LucideIcon,
 } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
@@ -54,7 +54,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, data, personId, chooseRole, reset } = useDemo();
+  const { role, data, personId } = useDemo();
   const path = usePathname();
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
@@ -73,7 +73,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const unread = data.notices.filter(n => n.personId === personId && !n.read).length;
   const base = rolePaths[role];
   const active = navigation[role].flatMap(g => g.items).filter(n => (path === "/" && n.path === base) || path === n.path || (n.path !== base && path.startsWith(n.path + "/"))).at(-1);
-  const switchRole = (next: Role) => { chooseRole(next); setDrawer(false); router.push(rolePaths[next]); };
   const initials = person ? person.first[0] + person.last[0] : "IA";
   const needsPhoto = role === "TEACHER" && (path === "/enseignant" || path.startsWith("/enseignant/")) && person?.role === "TEACHER" && !person.photo;
   return <div className={`app-shell ${data.preferences[`density-${personId}`] === "Compacte" ? "compact-density" : ""}`}>
@@ -97,21 +96,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button ref={menuButton} className="menu-toggle icon-btn" aria-label="Ouvrir la navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={22} /></button>
         <div className="breadcrumbs"><span>Espace {roleLabels[role].toLocaleLowerCase("fr")}</span><ChevronRight size={15} /><strong>{active?.label ?? "Vue détaillée"}</strong></div>
         <div className="top-actions">
-          <span className="demo-hint">Données fictives · aucun envoi</span>
-          <details className="demo-menu"><summary><span className="demo-indicator" />Démonstration <ChevronDown size={15} /></summary>
-            <div className="dropdown"><div className="dropdown-caption">Changer de profil démo</div><p className="dropdown-note">Données fictives, aucun envoi au serveur.</p>
-              {(["ADMIN", "TEACHER", "STUDENT"] as Role[]).map(r => <button key={r} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); switchRole(r); }}>
-                <ArrowLeftRight size={16} />{roleLabels[r]}{role === r && <span className="current-label">Actif</span>}
-              </button>)}
-              <button onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); reset(); }}><Activity size={16} />Réinitialiser les données</button>
-            </div>
-          </details>
           <Link href={`${base}/notifications`} className="top-icon" aria-label={`Notifications, ${unread} non lues`}><Bell size={20} />{unread > 0 && <i />}</Link>
           <Link href={`${base}/profil`} className="top-avatar" aria-label="Mon profil">{role === "TEACHER" ? <TeacherAvatar person={person} size={38} /> : initials}</Link>
         </div>
       </header>
       <main className="main-content" key={role}>{children}</main>
-      <footer className="app-footer"><span>IRGIB Academia · IRGIB AFRICA</span><span>Mode de démonstration · données fictives</span></footer>
+      <footer className="app-footer"><span>IRGIB Academia · IRGIB AFRICA</span></footer>
     </div>
     {needsPhoto && person && <Modal title="Ajoutez votre photo de profil" description="Une photo personnelle est nécessaire pour votre espace enseignant." onClose={() => router.push("/connexion")}>
       <PhotoEditor person={person} /><button className="btn btn-ghost" onClick={() => router.push("/connexion")}>Quitter cet espace</button>

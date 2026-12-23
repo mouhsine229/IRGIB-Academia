@@ -17,7 +17,7 @@ export function DocumentViewer({ resource, compact = false }: { resource: Resour
     let active = true;
     void loadDemoFile(resource.fileKey).then(file => {
       if (!active) return;
-      if (!file) { setError("Document local introuvable dans ce navigateur."); return; }
+      if (!file) { setError("Le document est introuvable."); return; }
       objectUrl = URL.createObjectURL(file); setUrl(objectUrl);
     }).catch(() => { if (active) setError("Impossible de lire le document local."); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
@@ -31,6 +31,6 @@ export function DocumentViewer({ resource, compact = false }: { resource: Resour
     {error ? <p className="field-error" role="alert">{error}</p> : url && !open ? null : url && resource.type.startsWith("image/")
       ? <Image className="document-image" src={url} alt={resource.name} width={1000} height={700} unoptimized />
       : url && resource.type === "application/pdf" ? <iframe className="document-frame" src={url} title={resource.name} />
-      : <p className="muted">{url ? "Téléchargez ce document pour le consulter." : resource.fileKey ? "Chargement du document…" : "Fiche de synthèse de démonstration."}</p>}
+      : <p className="muted">{url ? "Téléchargez ce document pour le consulter." : resource.fileKey ? "Chargement du document…" : "Aucun document joint."}</p>}
   </div>;
 }

@@ -15,10 +15,10 @@ export function LinkShare({ token }: { token: string }) {
   async function copy() {
     const link = new URL(`/rejoindre/${token}`, window.location.origin).href;
     setValue(link);
-    try { await navigator.clipboard.writeText(link); notify("Lien de démonstration copié."); }
+    try { await navigator.clipboard.writeText(link); notify("Lien du cours copié."); }
     catch { input.current?.select(); notify("Copie impossible. Sélectionnez le lien manuellement.", "error"); }
   }
-  return <div className="share-field"><input ref={input} aria-label="Lien de démonstration" value={value} readOnly onFocus={e => e.currentTarget.select()} /><button className="btn btn-outline" onClick={() => void copy()}>Copier le lien</button></div>;
+  return <div className="share-field"><input ref={input} aria-label="Lien du cours" value={value} readOnly onFocus={e => e.currentTarget.select()} /><button className="btn btn-outline" onClick={() => void copy()}>Copier le lien</button></div>;
 }
 
 type FormField = { key: string; label: string; options?: { value: string; label: string }[]; type?: string; required?: boolean };
@@ -30,7 +30,7 @@ export function DemoForm({ title, fields, initial = {}, onSave, onClose }: {
     <div className="stack">{fields.map(f => <Field key={f.key} label={f.label + (f.required ? " *" : "")}>
       {f.options ? <select required={f.required} value={values[f.key] ?? ""} onChange={e => setValues({ ...values, [f.key]: e.target.value })}><option value="">Sélectionner</option>{f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
         : <input type={f.type ?? "text"} required={f.required} value={values[f.key] ?? ""} onChange={e => setValues({ ...values, [f.key]: e.target.value })} />}
-    </Field>)}</div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><button className="btn btn-primary" type="submit"><Check size={16} /> Enregistrer en démo</button></div>
+    </Field>)}</div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><button className="btn btn-primary" type="submit"><Check size={16} /> Enregistrer</button></div>
   </form></Modal>;
 }
 export function CreateEntityButton({ kind }: { kind: "student" | "teacher" }) {
@@ -41,12 +41,12 @@ export function CreateEntityButton({ kind }: { kind: "student" | "teacher" }) {
     {open && <FormationEditor onClose={() => setOpen(false)} />}</>;
   const fields: FormField[] = [
     { key: "first", label: "Prénom", required: true }, { key: "last", label: "Nom", required: true },
-    { key: "code", label: "Identifiant fictif", required: true }, { key: "subject", label: "Matière", required: true },
+    { key: "code", label: "Matricule", required: true }, { key: "subject", label: "Matière", required: true },
   ];
   return <><button className="btn btn-primary" onClick={() => setOpen(true)}><Plus size={17} />Ajouter un enseignant</button>
     {open && <DemoForm title="Ajouter un enseignant" fields={fields} onClose={() => setOpen(false)} onSave={v => mutate(d => {
       d.people.push({ id: uid("person"), first: v.first, last: v.last, code: v.code, role: "TEACHER", active: true, subject: v.subject });
-    }, "Enseignant ajouté dans la démonstration.")} />}</>;
+    }, "Enseignant ajouté.")} />}</>;
 }
 function FormationEditor({ onClose }: { onClose: () => void }) {
   const { data, mutate } = useDemo();
@@ -68,7 +68,7 @@ function FormationEditor({ onClose }: { onClose: () => void }) {
         const id = uid("person");
         d.people.push({ id, first: first.trim(), last: last.trim(), code: code.trim(), role: "STUDENT", active: true, registered: false, classId: target!.id });
         enrollExistingCourses(d, id);
-      }, "Élément créé dans la démonstration.");
+      }, "Élément créé.");
       onClose();
     }}>
       <Field label="Prénom *"><input required value={first} onChange={e => setFirst(e.target.value)} /></Field>
@@ -78,7 +78,7 @@ function FormationEditor({ onClose }: { onClose: () => void }) {
       <Field label="Cycle"><select required value={cycle} onChange={e => { setCycle(e.target.value as Cycle | ""); setLevel(0); }}><option value="">Choisir un cycle</option>{programCycles(program).map(c => <option key={c}>{c}</option>)}</select></Field>
       <Field label="Année d’étude"><select required disabled={!cycle} value={level || ""} onChange={e => setLevel(Number(e.target.value))}><option value="">Choisir une année</option>{(cycle ? programYears(program, cycle) : []).map(n => <option value={n} key={n}>{cycle} {n}</option>)}</select></Field>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <button className="btn btn-primary">Enregistrer en démo</button>
+      <button className="btn btn-primary">Enregistrer</button>
     </form>
   </Modal>;
 }
