@@ -1,30 +1,30 @@
-# Pages de démonstration
+# Parcours et adresses d’accès
 
-## Entrées communes
+## Accès publics directs
 
-- `/` — première connexion par matricule
-- `/connexion`
-- `/mot-de-passe/changer`
-- `/rejoindre/[token]`
+- `/` — première inscription étudiante par matricule.
+- `/connexion` — connexion étudiante seule, conservée pour compatibilité des anciens liens; aucune liste des espaces.
+- `/admin` — connexion et espace administration. L’administration s’identifie par son e-mail institutionnel.
+- `/enseignant` — connexion et espace enseignant. L’identifiant est généré par l’administration.
+- `/enseignant/activation` — première activation du compte enseignant et définition de son mot de passe personnel.
+- `/etudiant` — connexion et espace étudiant.
+- `/rejoindre/[token]` — ouverture d’un lien de cours; les étudiants sont renvoyés vers leur connexion ou inscription.
 
 ## Administration
 
 - `/admin`
 - `/admin/cours`, `/admin/cours/nouveau`, `/admin/cours/[id]`, `/admin/cours/[id]/modifier`
-- `/admin/sessions`, `/admin/sessions/[id]` — suivi des cours
+- `/admin/sessions`, `/admin/sessions/[id]`
 - `/admin/classes`, `/admin/classes/[id]`
 - `/admin/etudiants`, `/admin/enseignants`, `/admin/personnes/[id]`
 - `/admin/resultats`, `/admin/notifications`, `/admin/profil`
 
-Les anciennes routes d’affectation et de création de session redirigent vers les cours.
-
 ## Enseignant
 
-- `/enseignant`, `/enseignant/mes-cours`, `/enseignant/mes-cours/[id]`
+- `/enseignant`
+- `/enseignant/mes-cours`, `/enseignant/mes-cours/[id]`
 - `/enseignant/mes-sessions`, `/enseignant/sessions/[id]`, `/enseignant/sessions/[id]/etudiants`
 - `/enseignant/etudiants`, `/enseignant/resultats`, `/enseignant/notifications`, `/enseignant/profil`
-
-Les anciennes routes d’affectation redirigent vers les cours attribués.
 
 ## Étudiant
 

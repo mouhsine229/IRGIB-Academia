@@ -1,36 +1,36 @@
-# IRGIB Academia — Frontend autonome
+# IRGIB Academia
 
-Application de démonstration locale en Next.js, React et TypeScript. Le backend du projet principal reste à la racine, inchangé. Les données et fichiers de démonstration restent dans ce navigateur.
+Application institutionnelle Next.js connectée à Supabase. Les espaces sont séparés et s’ouvrent par leur adresse directe. Aucune page publique ne présente la liste des espaces.
 
-## Démarrage
+## Adresses publiques
 
-Installer Node.js 22.12 ou une version plus récente. Dans `frontend-demo`, exécuter
+- Administration : <https://irgib-academia.vercel.app/admin> — connexion par e-mail institutionnel et mot de passe.
+- Enseignant : <https://irgib-academia.vercel.app/enseignant> — identifiant délivré par l’administration et mot de passe personnel.
+- Première activation enseignant : <https://irgib-academia.vercel.app/enseignant/activation>.
+- Étudiant : <https://irgib-academia.vercel.app/etudiant> — connexion par matricule ou e-mail.
+- Première inscription étudiant : <https://irgib-academia.vercel.app/> — vérification du matricule puis choix du mot de passe.
 
-```bash
-npm ci
-npm run dev
-```
+`/connexion` ouvre uniquement la connexion étudiante pour compatibilité avec les anciens liens. Elle ne liste pas les espaces.
 
-Ouvrir http://localhost:3000. La page `/connexion` propose les trois profils fictifs. Le menu Démonstration permet de changer de profil et de réinitialiser les données de présentation. Pour le premier accès enseignant, importer une photo PNG ou JPEG.
+## Configuration locale
 
-## Parcours de création
+1. Installer Node.js 22.12 ou une version plus récente.
+2. Dans `frontend-demo`, copier `.env.example` vers `.env.local`.
+3. Renseigner l’URL Supabase et la clé publique dans `.env.local`. Garder `SUPABASE_SERVICE_ROLE_KEY` uniquement dans l’environnement serveur local ou Vercel; ne jamais la publier.
+4. Exécuter `npm ci`, puis `npm run dev`.
 
-Dans Administration, ouvrir Cours puis Créer un cours. Saisir le titre, choisir la filière, le cycle, l’année et l’enseignant. Ajouter le support, choisir QCM ou Exposé, configurer puis publier. Les étudiants de la formation reçoivent une notification locale. Un étudiant ajouté ultérieurement retrouve les cours correspondants.
+## Activation des enseignants
 
-Pour consulter les remises, ouvrir le cours dans l’espace enseignant ou le suivi dans Sessions côté administration. Les fichiers remis sont conservés dans IndexedDB et sont consultables dans le même navigateur.
+L’administration saisit le prénom, le nom, l’adresse e-mail et la matière. Le serveur génère l’identifiant `ENS-…` et l’affiche à transmettre à l’enseignant. Aucun mot de passe initial n’est créé par l’administration. L’enseignant définit son mot de passe à sa première activation.
 
-## Vérifications
+Avant d’utiliser ce parcours sur Supabase, exécuter `supabase/04_teacher_activation.sql` dans SQL Editor. La migration conserve RLS et limite les fonctions d’activation au rôle serveur `service_role`. Le détail est dans `supabase/04_TEACHER_ACTIVATION.md`.
+
+## Vérifications locales
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm exec -- tsc --noEmit
 npm run build
-npx playwright install chromium
-npm run test:ui
 ```
 
-Les tests navigateur démarrent le build sur le port 3201. Pour servir le build manuellement, exécuter `npm run start`. Les résultats sont dans `validation/`.
-
-## Documentation
-
-Consulter `FRONTEND_ARCHITECTURE.md`, `FRONTEND_PAGES.md`, `FRONTEND_AUDIT.md` et `FRONTEND_VALIDATION.md` pour les choix, les parcours et les limites.
+Vercel déploie automatiquement la branche `main` du dépôt GitHub. Le build de production est configuré à la racine `frontend-demo`.
