@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, UserRound, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Building2, BookOpen, CheckCircle2, Eye, EyeOff, GraduationCap, LockKeyhole, UserRound, X } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { rolePaths } from "@/lib/types";
 import { classNames } from "@/lib/demo-repository";
@@ -22,7 +22,7 @@ export function AcademiaApp() {
   const [prefix, ...parts] = segments;
   let content;
   if (!prefix) content = <Welcome />;
-  else if (prefix === "connexion") content = <Login />;
+  else if (prefix === "connexion") content = <SpaceDirectory />;
   else if (prefix === "mot-de-passe") content = <PasswordPage />;
   else if (prefix === "rejoindre") content = <JoinPage token={parts[0] ?? ""} />;
   else {
@@ -70,7 +70,9 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         if (audience === "TEACHER" && !login.includes("@")) { setError("Utilisez l’adresse e-mail institutionnelle de l’enseignant."); return; }
         setBusy(true); setError("");
         void signIn(login, password).then(role => {
-          notify("Connexion réussie.", "success"); router.push(rolePaths[role]);
+          notify("Connexion réussie.", "success");
+          const session = params.get("session");
+          router.push(role === "STUDENT" && session ? `/etudiant/session/${encodeURIComponent(session)}` : rolePaths[role]);
         }).catch(reason => {
           setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
         }).finally(() => setBusy(false));
@@ -82,9 +84,30 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         <button className="btn btn-primary" disabled={busy}>{busy ? "Ouverture…" : "Se connecter"} <ArrowRight size={16} /></button>
       </form>
       {copy.firstConnection && <Link className="text-link" href={`/?session=${encodeURIComponent(params.get("session") ?? "")}`}>Première connexion avec mon matricule <ArrowRight size={15} /></Link>}
+      {audience && <Link className="login-space-link" href={`/connexion${params.get("session") ? `?session=${encodeURIComponent(params.get("session")!)}` : ""}`}>Choisir un autre espace <ArrowRight size={14} /></Link>}
     </div></section>
     {forgot && <Modal title="Mot de passe oublié" onClose={() => setForgot(false)}><p>Pour réinitialiser votre mot de passe, contactez l’administration de votre établissement.</p><button className="btn btn-primary" onClick={() => setForgot(false)}>Compris</button></Modal>}
   </div>;
+}
+function SpaceDirectory() {
+  const params = useSearchParams();
+  const session = params.get("session");
+  const sessionQuery = session ? `?session=${encodeURIComponent(session)}` : "";
+  const spaces = [
+    { href: `/admin${sessionQuery}`, title: "Administration", description: "Gestion institutionnelle, cours et classes.", icon: Building2, className: "space-admin" },
+    { href: `/enseignant${sessionQuery}`, title: "Espace enseignant", description: "Cours, sessions et suivi des étudiants.", icon: BookOpen, className: "space-teacher" },
+    { href: `/etudiant${sessionQuery}`, title: "Espace étudiant", description: "Cours attribués, travaux et résultats.", icon: GraduationCap, className: "space-student" },
+  ];
+  return <main className="space-directory">
+    <header className="space-directory-brand"><BrandLogo /><span className="eyebrow">Plateforme institutionnelle · IRGIB AFRICA</span></header>
+    <section className="space-directory-content"><div className="eyebrow">Accès institutionnel</div><h1>Choisissez votre espace</h1><p>Chaque profil dispose de son propre accès et de ses outils dédiés.</p>
+      <div className="space-directory-grid">{spaces.map(({ href, title, description, icon: Icon, className }) => <Link className={`space-card ${className}`} key={title} href={href}>
+        <span className="space-card-icon"><Icon size={23} /></span><span className="space-card-copy"><strong>{title}</strong><small>{description}</small></span><ArrowRight className="space-card-arrow" size={19} />
+      </Link>)}</div>
+      <Link className="space-directory-register" href={session ? `/?session=${encodeURIComponent(session)}` : "/"}>Première inscription étudiant avec un matricule <ArrowRight size={15} /></Link>
+    </section>
+    <footer className="space-directory-footer">IRGIB Academia · IRGIB AFRICA</footer>
+  </main>;
 }
 function Welcome() {
   const { notify } = useDemo();

@@ -279,6 +279,26 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
 .login-brand-panel > small { color: var(--gold-light); letter-spacing: .12em; }
 .login-form-panel { display: grid; place-items: center; background: #fff; padding: 25px; }
 .login-inner { width: min(390px, 100%); }
+.login-space-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+.login-space-link:hover { color: var(--institution); }
+.space-directory { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 0, #e5eef8 0, #f6f8fb 48%, #fff 100%); padding: 32px clamp(20px, 6vw, 88px) 20px; }
+.space-directory-brand { display: flex; align-items: center; gap: 20px; color: var(--muted); }
+.space-directory-brand .brand-logo { color: var(--navy); }
+.space-directory-content { width: min(780px, 100%); margin: auto; padding: 55px 0 72px; }
+.space-directory-content h1 { font-size: clamp(31px, 5vw, 46px); color: var(--navy); margin: 8px 0; }
+.space-directory-content > p { color: var(--muted); margin: 0 0 28px; font-size: 17px; }
+.space-directory-grid { display: grid; gap: 13px; }
+.space-card { display: flex; align-items: center; gap: 16px; min-height: 92px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 6px 24px #10294b0b; color: var(--navy); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.space-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px #10294b18; border-color: #9cb7d2; }
+.space-card-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: var(--institution); flex: 0 0 auto; }
+.space-teacher .space-card-icon { background: #087c83; }
+.space-student .space-card-icon { background: #a77716; }
+.space-card-copy { display: grid; gap: 4px; }
+.space-card-copy strong { font-size: 17px; }
+.space-card-copy small { color: var(--muted); font-size: 13px; }
+.space-card-arrow { margin-left: auto; color: #73869b; flex: 0 0 auto; }
+.space-directory-register { display: inline-flex; align-items: center; gap: 7px; margin-top: 23px; color: var(--action); font-weight: 650; }
+.space-directory-footer { color: var(--muted); text-align: center; font-size: 12px; }
 .login-admin .login-brand-panel { background: linear-gradient(145deg, #09264c, #174b82); }
 .login-teacher .login-brand-panel { background: linear-gradient(145deg, #073b4b, #087c83); }
 .login-admin .login-form-panel { border-top: 5px solid var(--gold); }
@@ -355,6 +375,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
   .login-brand-content h1 { font-size: 30px; margin: 4px 0; }
   .login-brand-content p { font-size: 17px; }
   .login-form-panel { padding: 20px 16px; }
+  .space-directory { padding: 18px 16px; }
+  .space-directory-brand { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .space-directory-content { padding: 40px 0; }
+  .space-card { padding: 14px; gap: 11px; }
+  .space-card-icon { width: 40px; height: 40px; }
+  .space-card-copy strong { font-size: 15px; }
+  .space-card-copy small { font-size: 11px; }
   .modal { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
 }
 @media (prefers-reduced-motion: reduce) {
