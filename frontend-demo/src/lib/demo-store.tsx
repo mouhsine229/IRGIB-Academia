@@ -3,13 +3,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadInstitutionData, persistDataChanges } from "./supabase/data";
 import type { DemoData, Role } from "./types";
-import { getInstitutionProfile, getSupabaseClient, signInInstitution, type InstitutionProfile } from "./supabase/client";
+import { getInstitutionProfile, getSupabaseClient, signInInstitution, signInTeacherById, type InstitutionProfile } from "./supabase/client";
 
 export type ToastTone = "success" | "info" | "warning" | "error";
 type Toast = { id: number; message: string; tone: ToastTone };
 type DemoContextValue = {
   data: DemoData; role: Role; personId: string; ready: boolean; authenticated: boolean; profile: InstitutionProfile | null; toasts: Toast[];
-  signIn: (identifier: string, password: string) => Promise<Role>;
+  signIn: (identifier: string, password: string, audience?: Role) => Promise<Role>;
   signOut: () => Promise<void>;
   mutate: (change: (draft: DemoData) => void, message?: string) => Promise<boolean>;
   notify: (message: string, tone?: ToastTone) => void;
@@ -83,8 +83,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setToasts(old => [...old.slice(-3), { id, message, tone }]);
     window.setTimeout(() => dismiss(id), tone === "error" ? 8000 : 4500);
   }, [dismiss]);
-  const signIn = useCallback(async (identifier: string, password: string) => {
-    const { profile: institutionProfile } = await signInInstitution(identifier, password);
+  const signIn = useCallback(async (identifier: string, password: string, audience?: Role) => {
+    const result = audience === "TEACHER" && !identifier.includes("@")
+      ? await signInTeacherById(identifier, password)
+      : await signInInstitution(identifier, password);
+    const institutionProfile = result.profile;
     setProfile(institutionProfile); setAuthenticated(true);
     const nextRole = institutionProfile.role.toUpperCase() as Role;
     setRole(nextRole); setPersonId(institutionProfile.id);

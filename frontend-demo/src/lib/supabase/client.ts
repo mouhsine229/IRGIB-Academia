@@ -53,4 +53,24 @@ export async function signInInstitution(identifier: string, password: string) {
   }
 }
 
+export async function signInTeacherById(teacherId: string, password: string) {
+  const response = await fetch("/api/auth/sign-in-teacher", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ teacherId: teacherId.trim(), password }),
+  });
+  const result = await response.json() as { accessToken?: string; refreshToken?: string; error?: string };
+  if (!response.ok || !result.accessToken || !result.refreshToken) throw new Error(result.error ?? "Identifiant ou mot de passe incorrect.");
+  const client = getSupabaseClient();
+  const { data, error } = await client.auth.setSession({ access_token: result.accessToken, refresh_token: result.refreshToken });
+  if (error || !data.user) throw error ?? new Error("Session de connexion indisponible.");
+  try {
+    const profile = await getInstitutionProfile(data.user.id);
+    if (profile.role !== "teacher") throw new Error("Ce compte n’est pas un compte enseignant.");
+    return { session: data.session, user: data.user, profile };
+  } catch (profileError) {
+    await client.auth.signOut();
+    throw profileError;
+  }
+}
+
 export type AuthState = { session: Session | null; user: User | null; profile: InstitutionProfile | null };

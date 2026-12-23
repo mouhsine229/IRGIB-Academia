@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>)}</nav>
       </div>)}</div>
       <div className="side-profile"><Link href={`${base}/profil`} onClick={() => setDrawer(false)}>{role === "TEACHER" ? <TeacherAvatar person={person} /> : <span className="avatar">{initials}</span>}<span><strong>{fullName(person)}</strong><small>{roleLabels[role]}</small></span></Link>
-        <button className="side-exit" type="button" aria-label="Se déconnecter" onClick={() => { void signOut().finally(() => router.push("/connexion")); }}><LogOut size={18} /></button>
+        <button className="side-exit" type="button" aria-label="Se déconnecter" onClick={() => { void signOut().finally(() => router.push(base)); }}><LogOut size={18} /></button>
       </div>
     </aside>
     <div className="workspace">
@@ -103,8 +103,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="main-content" key={role}>{children}</main>
       <footer className="app-footer"><span>IRGIB Academia · IRGIB AFRICA</span></footer>
     </div>
-    {needsPhoto && person && <Modal title="Ajoutez votre photo de profil" description="Une photo personnelle est nécessaire pour votre espace enseignant." onClose={() => router.push("/connexion")}>
-      <PhotoEditor person={person} /><button className="btn btn-ghost" onClick={() => router.push("/connexion")}>Quitter cet espace</button>
+    {needsPhoto && person && <Modal title="Ajoutez votre photo de profil" description="Une photo personnelle est nécessaire pour votre espace enseignant." onClose={() => router.push("/enseignant")}>
+      <PhotoEditor person={person} /><button className="btn btn-ghost" onClick={() => router.push("/enseignant")}>Quitter cet espace</button>
     </Modal>}
   </div>;
 }

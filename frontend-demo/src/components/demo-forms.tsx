@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import { enrollExistingCourses, uid } from "@/lib/demo-repository";
 import { programCycles, programs, programYears } from "@/lib/programs";
 import type { Cycle } from "@/lib/types";
@@ -41,20 +42,62 @@ export function DemoForm({ title, fields, initial = {}, onSave, onClose }: {
   </form></Modal>;
 }
 export function CreateEntityButton({ kind }: { kind: "student" | "teacher" }) {
-  const { mutate } = useDemo();
   const [open, setOpen] = useState(false);
   if (kind === "student") return <>
     <button className="btn btn-primary" onClick={() => setOpen(true)}><Plus size={17} />Ajouter un étudiant</button>
     {open && <FormationEditor onClose={() => setOpen(false)} />}</>;
-  const fields: FormField[] = [
-    { key: "first", label: "Prénom", required: true }, { key: "last", label: "Nom", required: true },
-    { key: "code", label: "Matricule", required: true }, { key: "email", label: "Adresse e-mail institutionnelle", type: "email", required: true },
-    { key: "password", label: "Mot de passe initial", type: "password", required: true }, { key: "subject", label: "Matière", required: true },
-  ];
-  return <><button className="btn btn-primary" onClick={() => setOpen(true)}><Plus size={17} />Ajouter un enseignant</button>
-    {open && <DemoForm title="Ajouter un enseignant" fields={fields} onClose={() => setOpen(false)} onSave={v => mutate(d => {
-      d.people.push({ id: uid("person"), first: v.first, last: v.last, code: v.code, email: v.email, initialPassword: v.password, role: "TEACHER", active: true, subject: v.subject });
-    }, "Enseignant ajouté.")} />}</>;
+  return <CreateTeacherButton />;
+}
+function CreateTeacherButton() {
+  const { mutate } = useDemo();
+  const [open, setOpen] = useState(false);
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [teacherId, setTeacherId] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  async function create(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true); setError("");
+    try {
+      const { data: { session } } = await getSupabaseClient().auth.getSession();
+      if (!session) throw new Error("Session d’administration absente.");
+      const response = await fetch("/api/admin/create-teacher", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ firstName: first.trim(), lastName: last.trim(), email: email.trim(), subject: subject.trim() }),
+      });
+      const result = await response.json() as { teacherId?: string; error?: string };
+      if (!response.ok || !result.teacherId) throw new Error(result.error ?? "Création du compte enseignant impossible.");
+      setTeacherId(result.teacherId);
+      const refreshed = await mutate(() => {});
+      if (!refreshed) setError("Identifiant créé. Rechargez l’espace administration pour actualiser la liste.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Création impossible."); }
+    finally { setBusy(false); }
+  }
+  async function copyId() {
+    try { await navigator.clipboard.writeText(teacherId); setCopied(true); }
+    catch { setError("Copie indisponible. Sélectionnez l’identifiant et copiez-le manuellement."); }
+  }
+  return <><button className="btn btn-primary" onClick={() => { setOpen(true); setTeacherId(""); setError(""); setCopied(false); }}><Plus size={17} />Ajouter un enseignant</button>
+    {open && <Modal title={teacherId ? "Compte enseignant créé" : "Ajouter un enseignant"} onClose={() => setOpen(false)}>
+      {teacherId ? <div className="stack">
+        <div className="registration-success">Le professeur devra utiliser cet identifiant pour activer son compte et définir son propre mot de passe.</div>
+        <Field label="Identifiant enseignant"><input readOnly value={teacherId} onFocus={event => event.currentTarget.select()} /></Field>
+        <p className="info-box">Transmettez cet identifiant directement à l’enseignant. Son adresse de connexion est <strong>/enseignant</strong>.</p>
+        {error && <p className="field-error" role="status">{error}</p>}
+        <div className="form-actions"><button className="btn btn-outline" type="button" onClick={() => void copyId()}>{copied ? "Identifiant copié" : "Copier l’identifiant"}</button><button className="btn btn-primary" onClick={() => setOpen(false)}>Terminer</button></div>
+      </div> : <form className="stack" onSubmit={event => void create(event)}>
+        <Field label="Prénom *"><input required value={first} onChange={event => setFirst(event.target.value)} /></Field>
+        <Field label="Nom *"><input required value={last} onChange={event => setLast(event.target.value)} /></Field>
+        <Field label="Adresse e-mail institutionnelle *"><input required type="email" value={email} onChange={event => setEmail(event.target.value)} /></Field>
+        <Field label="Matière *"><input required value={subject} onChange={event => setSubject(event.target.value)} /></Field>
+        <p className="info-box">L’identifiant sera généré automatiquement. Aucun mot de passe n’est demandé ici.</p>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setOpen(false)} disabled={busy}>Annuler</button><button className="btn btn-primary" disabled={busy}>{busy ? "Création…" : "Créer le compte et générer l’identifiant"}</button></div>
+      </form>}
+    </Modal>}</>;
 }
 function FormationEditor({ onClose }: { onClose: () => void }) {
   const { data, mutate } = useDemo();

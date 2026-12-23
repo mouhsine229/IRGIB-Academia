@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { AlertCircle, ArrowRight, Building2, BookOpen, CheckCircle2, Eye, EyeOff, GraduationCap, LockKeyhole, UserRound, X } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, UserRound, X } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { rolePaths } from "@/lib/types";
 import { classNames } from "@/lib/demo-repository";
@@ -22,7 +22,8 @@ export function AcademiaApp() {
   const [prefix, ...parts] = segments;
   let content;
   if (!prefix) content = <Welcome />;
-  else if (prefix === "connexion") content = <SpaceDirectory />;
+  else if (prefix === "connexion") content = <Login audience="STUDENT" />;
+  else if (prefix === "enseignant" && parts[0] === "activation") content = <TeacherActivation />;
   else if (prefix === "mot-de-passe") content = <PasswordPage />;
   else if (prefix === "rejoindre") content = <JoinPage token={parts[0] ?? ""} />;
   else {
@@ -55,7 +56,7 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
   const copy = audience === "ADMIN"
     ? { className: "login-admin", eyebrow: "Accès institutionnel", title: "Espace administration", description: "Pilotez les cours, les classes et la vie pédagogique de l’établissement.", field: "Adresse e-mail institutionnelle", placeholder: "nom@irgib.africa", firstConnection: false }
     : audience === "TEACHER"
-      ? { className: "login-teacher", eyebrow: "Espace pédagogique", title: "Espace enseignant", description: "Retrouvez vos cours, vos sessions et le suivi de vos étudiants.", field: "Adresse e-mail institutionnelle", placeholder: "nom@irgib.africa", firstConnection: false }
+      ? { className: "login-teacher", eyebrow: "Espace pédagogique", title: "Espace enseignant", description: "Retrouvez vos cours, vos sessions et le suivi de vos étudiants.", field: "Identifiant enseignant", placeholder: "Identifiant transmis par l’administration", firstConnection: true }
       : audience === "STUDENT"
         ? { className: "login-student", eyebrow: "Espace étudiant", title: "Espace étudiant", description: "Accédez à vos cours, vos travaux et vos résultats.", field: "Adresse e-mail ou matricule", placeholder: "Votre adresse e-mail ou matricule", firstConnection: true }
         : { className: "login-generic", eyebrow: "Bienvenue", title: "Connexion", description: "Accédez à votre espace institutionnel.", field: "Adresse e-mail ou matricule", placeholder: "Votre identifiant", firstConnection: true };
@@ -69,7 +70,7 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         if (audience === "ADMIN" && !login.includes("@")) { setError("Utilisez l’adresse e-mail de l’administration."); return; }
         if (audience === "TEACHER" && !login.includes("@")) { setError("Utilisez l’adresse e-mail institutionnelle de l’enseignant."); return; }
         setBusy(true); setError("");
-        void signIn(login, password).then(role => {
+        void signIn(login, password, audience).then(role => {
           notify("Connexion réussie.", "success");
           const session = params.get("session");
           router.push(role === "STUDENT" && session ? `/etudiant/session/${encodeURIComponent(session)}` : rolePaths[role]);
@@ -77,37 +78,61 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
           setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
         }).finally(() => setBusy(false));
       }}>
-        <Field label={copy.field}><input required type={audience === "ADMIN" || audience === "TEACHER" ? "email" : "text"} value={login} onChange={e => setLogin(e.target.value)} placeholder={copy.placeholder} autoComplete="username" /></Field>
+        <Field label={copy.field}><input required type={audience === "ADMIN" ? "email" : "text"} value={login} onChange={e => setLogin(e.target.value)} placeholder={copy.placeholder} autoComplete="username" /></Field>
         <Field label="Mot de passe"><span className="password-input"><input required type={visible ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Masquer" : "Afficher"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></Field>
         <div className="login-options"><label><input type="checkbox" /> Se souvenir de moi</label><button type="button" className="text-link" onClick={() => setForgot(true)}>Mot de passe oublié ?</button></div>
         {error && <p className="field-error" role="alert">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? "Ouverture…" : "Se connecter"} <ArrowRight size={16} /></button>
       </form>
-      {copy.firstConnection && <Link className="text-link" href={`/?session=${encodeURIComponent(params.get("session") ?? "")}`}>Première connexion avec mon matricule <ArrowRight size={15} /></Link>}
-      {audience && <Link className="login-space-link" href={`/connexion${params.get("session") ? `?session=${encodeURIComponent(params.get("session")!)}` : ""}`}>Choisir un autre espace <ArrowRight size={14} /></Link>}
+      {copy.firstConnection && <Link className="text-link" href={audience === "TEACHER" ? "/enseignant/activation" : `/?session=${encodeURIComponent(params.get("session") ?? "")}`}>{audience === "TEACHER" ? "Première connexion avec mon identifiant enseignant" : "Première connexion avec mon matricule"} <ArrowRight size={15} /></Link>}
     </div></section>
     {forgot && <Modal title="Mot de passe oublié" onClose={() => setForgot(false)}><p>Pour réinitialiser votre mot de passe, contactez l’administration de votre établissement.</p><button className="btn btn-primary" onClick={() => setForgot(false)}>Compris</button></Modal>}
   </div>;
 }
-function SpaceDirectory() {
-  const params = useSearchParams();
-  const session = params.get("session");
-  const sessionQuery = session ? `?session=${encodeURIComponent(session)}` : "";
-  const spaces = [
-    { href: `/admin${sessionQuery}`, title: "Administration", description: "Gestion institutionnelle, cours et classes.", icon: Building2, className: "space-admin" },
-    { href: `/enseignant${sessionQuery}`, title: "Espace enseignant", description: "Cours, sessions et suivi des étudiants.", icon: BookOpen, className: "space-teacher" },
-    { href: `/etudiant${sessionQuery}`, title: "Espace étudiant", description: "Cours attribués, travaux et résultats.", icon: GraduationCap, className: "space-student" },
-  ];
-  return <main className="space-directory">
-    <header className="space-directory-brand"><BrandLogo /><span className="eyebrow">Plateforme institutionnelle · IRGIB AFRICA</span></header>
-    <section className="space-directory-content"><div className="eyebrow">Accès institutionnel</div><h1>Choisissez votre espace</h1><p>Chaque profil dispose de son propre accès et de ses outils dédiés.</p>
-      <div className="space-directory-grid">{spaces.map(({ href, title, description, icon: Icon, className }) => <Link className={`space-card ${className}`} key={title} href={href}>
-        <span className="space-card-icon"><Icon size={23} /></span><span className="space-card-copy"><strong>{title}</strong><small>{description}</small></span><ArrowRight className="space-card-arrow" size={19} />
-      </Link>)}</div>
-      <Link className="space-directory-register" href={session ? `/?session=${encodeURIComponent(session)}` : "/"}>Première inscription étudiant avec un matricule <ArrowRight size={15} /></Link>
-    </section>
-    <footer className="space-directory-footer">IRGIB Academia · IRGIB AFRICA</footer>
-  </main>;
+function TeacherActivation() {
+  const router = useRouter();
+  const { notify } = useDemo();
+  const [teacherId, setTeacherId] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function activate(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
+    if (password.length < 8 || password.length > 128 || password !== confirmation) {
+      setError("Choisissez un mot de passe d’au moins 8 caractères et confirmez-le."); return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/activate-teacher", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teacherId: teacherId.trim(), password }),
+      });
+      const result = await response.json() as { accessToken?: string; refreshToken?: string; error?: string };
+      if (!response.ok || !result.accessToken || !result.refreshToken) throw new Error(result.error ?? "Activation impossible.");
+      const { error: sessionError } = await getSupabaseClient().auth.setSession({ access_token: result.accessToken, refresh_token: result.refreshToken });
+      if (sessionError) throw sessionError;
+      notify("Compte enseignant activé.");
+      router.push("/enseignant");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Activation temporairement indisponible.");
+    } finally { setBusy(false); }
+  }
+  return <div className="login-layout login-teacher">
+    <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Espace pédagogique</div>
+      <h1>Première connexion</h1><p>Activez votre accès enseignant avec l’identifiant reçu de l’administration.</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
+    <section className="login-form-panel"><div className="login-inner"><div className="eyebrow">Activation du compte enseignant</div><h2>Définir mon mot de passe</h2><p>L’identifiant a été créé lors de votre ajout par l’administration.</p>
+      <form onSubmit={event => void activate(event)}>
+        <Field label="Identifiant reçu de l’administration"><input required value={teacherId} onChange={event => setTeacherId(event.target.value.toUpperCase())} placeholder="ENS-…" autoComplete="username" /></Field>
+        <Field label="Nouveau mot de passe"><input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} /></Field>
+        <Field label="Confirmer le mot de passe"><input required type="password" maxLength={128} autoComplete="new-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} /></Field>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Activation…" : "Activer mon compte"} <ArrowRight size={16} /></button>
+      </form>
+      <Link className="text-link" href="/enseignant">Retour à la connexion enseignant</Link>
+    </div></section>
+  </div>;
 }
 function Welcome() {
   const { notify } = useDemo();
@@ -165,7 +190,7 @@ function Welcome() {
             <Field label="Confirmer le mot de passe"><input required type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></Field>
             {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy ? "Activation…" : "Terminer l’inscription"} <ArrowRight size={16} /></button>
             <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { setPersonId(""); setVerifiedName(""); setError(""); }}>Modifier le matricule</button></form></>}
-      <div className="demo-access"><div className="section-kicker">Déjà inscrit</div><Link className="btn btn-outline" href={`/connexion?session=${encodeURIComponent(params.get("session") ?? "")}`}>Me connecter <ArrowRight size={16} /></Link></div>
+      <div className="demo-access"><div className="section-kicker">Déjà inscrit</div><Link className="btn btn-outline" href={`/etudiant${params.get("session") ? `?session=${encodeURIComponent(params.get("session")!)}` : ""}`}>Me connecter <ArrowRight size={16} /></Link></div>
     </div></section>
   </div>;
 }
@@ -196,8 +221,8 @@ function JoinPage({ token }: { token: string }) {
       <p>Classes · {classNames(data, session.classIds)}</p>
       <p>Durée · {session.duration} minutes</p><p>Ouverture · {session.opens.replace("T", " à ")} · Clôture · {session.closes.replace("T", " à ")}</p>
       <p>{enrolled ? "Votre profil étudiant a accès à ce cours." : "Connectez-vous avec votre profil étudiant pour accéder au cours."}</p>
-      <button className="btn btn-primary" onClick={() => router.push(enrolled ? `/etudiant/session/${session.id}` : `/connexion?session=${session.id}`)}>{enrolled ? "Accéder au cours" : "Me connecter pour accéder au cours"} <ArrowRight size={16} /></button>
+      <button className="btn btn-primary" onClick={() => router.push(enrolled ? `/etudiant/session/${session.id}` : `/etudiant?session=${encodeURIComponent(session.id)}`)}>{enrolled ? "Accéder au cours" : "Me connecter pour accéder au cours"} <ArrowRight size={16} /></button>
       {!enrolled && <Link className="btn btn-outline" href={`/?session=${session.id}`}>Première connexion</Link>}</>}
-    {!session && <Link className="btn btn-outline" href="/connexion"><UserRound size={16} /> Retour à la connexion</Link>}
+    {!session && <Link className="btn btn-outline" href="/etudiant"><UserRound size={16} /> Retour à la connexion étudiante</Link>}
   </section></div>;
 }
