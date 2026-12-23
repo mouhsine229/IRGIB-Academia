@@ -98,13 +98,12 @@ function Reader({ id }: { id: string }) {
     <section className="panel content-panel"><div className="panel-heading"><h2>Document pédagogique</h2><Badge>{course.exercise?.type === "EXPOSE" ? submissionStatus(e, course) : e.status}</Badge></div>
       <div className="identity-line"><TeacherAvatar person={data.people.find(p => p.id === session.teacherId)} /><span>{personName(data, session.teacherId)}</span></div>
       <p className="muted">Durée attribuée · {session.duration} minutes · Clôture · {new Date(session.closes).toLocaleString("fr-FR")}</p>{course.description && <p>{course.description}</p>}
-      {e.status === "À commencer" ? <button className="btn btn-primary" onClick={() => update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée.")}>Commencer la lecture</button>
+      {e.status === "À commencer" ? <button className="btn btn-primary" onClick={() => { void update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée."); }}>Commencer la lecture</button>
         : <>{course.resources.map(r => <DocumentViewer key={r.id} resource={r} />)}
           {e.status === "Lecture en cours" && <button className="btn btn-primary" onClick={() => {
             if (course.exercise) {
-              update(item => { item.status = "Évaluation en cours"; item.section = 1; });
-              router.push("/etudiant/session/" + id + "/evaluation");
-            } else update(item => { item.status = "Lecture terminée"; item.section = 1; item.submittedAt = new Date().toISOString(); }, "Lecture terminée.");
+              void update(item => { item.status = "Évaluation en cours"; item.section = 1; }).then(saved => { if (saved) router.push("/etudiant/session/" + id + "/evaluation"); });
+            } else void update(item => { item.status = "Lecture terminée"; item.section = 1; item.submittedAt = new Date().toISOString(); }, "Lecture terminée.");
           }}>{course.exercise ? "Accéder à l’exercice" : "Marquer la lecture comme terminée"}</button>}
           {e.status === "Évaluation en cours" && <Link className="btn btn-primary" href={"/etudiant/session/" + id + "/evaluation"}>Reprendre l’exercice</Link>}
           {e.submission && <div className="recap-block"><h3>Travail remis</h3><SubmittedFiles entry={e} /></div>}
@@ -125,13 +124,12 @@ function Reader({ id }: { id: string }) {
           {section?.note && <div className="note-box"><Lightbulb size={19} /><div><strong>À retenir</strong><p>{section.note}</p></div></div>}
           {checks.map(q => <div className="checkpoint" key={q.id}><h3>Vérifiez votre compréhension</h3><p>{q.prompt}</p>
             {q.options.map((option, i) => <label className="radio-option" key={i}><input type="radio" name={q.id} checked={e.checks[q.id] === i} disabled={finished} onChange={() => update(item => { item.checks[q.id] = i; })} />{option}</label>)}
-            {e.checks[q.id] !== undefined && <p className="feedback">{e.checks[q.id] === q.answer ? "Bonne réponse. " : "Vous pouvez réessayer. "}{q.feedback}</p>}
+            {e.checks[q.id] !== undefined && <p className="feedback">Réponse enregistrée.</p>}
           </div>)}
           <div className="form-actions"><button className="btn btn-outline" disabled={chapter === 0} onClick={() => setIndex(chapter - 1)}><ArrowLeft size={16} /> Précédent</button>
-            {chapter < course.sections.length - 1 ? <button className="btn btn-primary" disabled={!complete && !finished} onClick={() => { update(item => { item.section = Math.max(item.section, chapter + 1); }); setIndex(chapter + 1); }}>Suivant <ArrowRight size={16} /></button>
+            {chapter < course.sections.length - 1 ? <button className="btn btn-primary" disabled={!complete && !finished} onClick={() => { void update(item => { item.section = Math.max(item.section, chapter + 1); }).then(saved => { if (saved) setIndex(chapter + 1); }); }}>Suivant <ArrowRight size={16} /></button>
               : !finished && <button className="btn btn-primary" disabled={!complete || course.sections.some(s => course.questions.some(q => q.sectionId === s.id && e.checks[q.id] === undefined))} onClick={() => {
-                update(item => { item.section = course.sections.length; item.status = "Évaluation en cours"; }, "Lecture terminée.");
-                router.push(`/etudiant/session/${id}/evaluation`);
+                void update(item => { item.section = course.sections.length; item.status = "Évaluation en cours"; }, "Lecture terminée.").then(saved => { if (saved) router.push(`/etudiant/session/${id}/evaluation`); });
               }}>Accéder à l’évaluation <ArrowRight size={16} /></button>}
           </div>
           {finished && <Link className="btn btn-outline" href="/etudiant/resultats">Voir mes résultats</Link>}
@@ -155,35 +153,33 @@ function Evaluation({ id }: { id: string }) {
   const startedAt = enrollment?.startedAt;
   useEffect(() => {
     if (!startedAt) return;
-    const timer = window.setInterval(() => setSeconds(Math.max(0, Math.ceil((startedAt + duration * 60_000 - Date.now()) / 1000))), 1000);
+    const deadline = enrollment?.dueAt ? new Date(enrollment.dueAt).getTime() : startedAt + duration * 60_000;
+    const timer = window.setInterval(() => setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))), 1000);
     return () => window.clearInterval(timer);
-  }, [startedAt, duration]);
+  }, [startedAt, duration, enrollment?.dueAt]);
   if (!session || !course || !enrollment) return <Missing />;
   if (enrollment.status !== "Évaluation en cours" || session.status !== "Ouverte") return <><PageHeader title="Évaluation indisponible" description="Terminez la lecture ou consultez votre résultat." /><Link className="btn btn-outline" href={`/etudiant/session/${id}`}>Retour au cours</Link></>;
   if (course.exercise?.type === "EXPOSE") return <EssaySubmission course={course} entry={enrollment} sessionId={id} duration={session.duration} closes={session.closes} />;
   const questions = course.questions.filter(q => !q.sectionId);
   const question = questions[index];
   const expired = seconds === 0;
-  const submit = (expire = false) => {
-    const total = questions.reduce((sum, q) => sum + (q.points ?? 1), 0);
-    const earned = questions.reduce((sum, q) => sum + (enrollment.answers[q.id] === q.answer ? q.points ?? 1 : 0), 0);
-    const score = total ? Math.round(20 * earned / total * 100) / 100 : 0;
-    mutate(d => { const item = d.enrollments.find(e => e.id === enrollment.id)!; item.status = expire ? "Expiré" : "Soumis"; item.score = score; item.submittedAt = new Date().toISOString(); }, expire ? "Temps écoulé." : "Évaluation soumise.");
-    router.push("/etudiant/resultats");
+  const submit = async (expire = false) => {
+    const saved = await mutate(d => { const item = d.enrollments.find(e => e.id === enrollment.id)!; item.status = "Soumis"; item.submittedAt = new Date().toISOString(); }, expire ? "Temps écoulé." : "Évaluation soumise.");
+    if (saved) router.push("/etudiant/resultats");
   };
   return <><PageHeader eyebrow="Évaluation" title={course.title} description="Répondez aux questions dans le temps imparti." />
     <section className="panel editor-panel"><div className="panel-heading"><strong>Question {index + 1} sur {questions.length}</strong>
       <span className="timer"><Clock3 size={16} /> {String(Math.floor((seconds ?? duration * 60) / 60)).padStart(2, "0")}:{String((seconds ?? duration * 60) % 60).padStart(2, "0")}</span></div>
       <Progress value={questions.length ? Object.keys(enrollment.answers).filter(k => questions.some(q => q.id === k)).length / questions.length * 100 : 0} label="Questions renseignées" />
       {question && <fieldset className="question-block" disabled={expired}><legend>{question.prompt}</legend>{question.options.map((option, i) => <label className="radio-option" key={i}>
-        <input type="radio" name={question.id} checked={enrollment.answers[question.id] === i} onChange={() => mutate(d => { d.enrollments.find(e => e.id === enrollment.id)!.answers[question.id] = i; })} />{option}</label>)}</fieldset>}
+        <input type="radio" name={question.id} checked={enrollment.answers[question.id] === i} onChange={() => { void mutate(d => { d.enrollments.find(e => e.id === enrollment.id)!.answers[question.id] = i; }); }} />{option}</label>)}</fieldset>}
       <div className="question-nav">{questions.map((q, i) => <button className={index === i ? "selected" : ""} key={q.id} onClick={() => setIndex(i)} aria-label={`Question ${i + 1}`}>{i + 1}{enrollment.answers[q.id] !== undefined && " ·"}</button>)}</div>
       <div className="form-actions"><button className="btn btn-outline" disabled={index === 0} onClick={() => setIndex(index - 1)}>Précédent</button>
         <button className="btn btn-outline" disabled={index >= questions.length - 1} onClick={() => setIndex(index + 1)}>Suivant</button>
         <button className="btn btn-primary" onClick={() => setConfirm(true)}>Soumettre mes réponses</button>
       </div>
-      {expired && <div className="info-box">Temps écoulé. <button className="btn btn-outline" onClick={() => submit(true)}>Voir le résultat</button></div>}
+      {expired && <div className="info-box">Temps écoulé. <button className="btn btn-outline" onClick={() => { void submit(true); }}>Voir le résultat</button></div>}
     </section>
-    {confirm && <Confirm title="Confirmer la remise ?" description={`Vous avez renseigné ${Object.keys(enrollment.answers).length} question(s) sur ${questions.length}. Confirmez-vous la soumission ?`} onClose={() => setConfirm(false)} onConfirm={() => submit(expired)} />}
+    {confirm && <Confirm title="Confirmer la remise ?" description={`Vous avez renseigné ${Object.keys(enrollment.answers).length} question(s) sur ${questions.length}. Confirmez-vous la soumission ?`} onClose={() => setConfirm(false)} onConfirm={() => { void submit(expired); }} />}
   </>;
 }

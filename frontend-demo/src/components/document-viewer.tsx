@@ -15,13 +15,13 @@ export function DocumentViewer({ resource, compact = false }: { resource: Resour
     if (!resource.fileKey) return;
     let objectUrl = "";
     let active = true;
-    void loadDemoFile(resource.fileKey).then(file => {
+    void loadDemoFile(resource.fileKey, resource.bucket ?? "course-materials").then(file => {
       if (!active) return;
       if (!file) { setError("Le document est introuvable."); return; }
       objectUrl = URL.createObjectURL(file); setUrl(objectUrl);
-    }).catch(() => { if (active) setError("Impossible de lire le document local."); });
+    }).catch(() => { if (active) setError("Impossible de lire le document. Vérifiez vos droits ou réessayez."); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [resource.fileKey]);
+  }, [resource.fileKey, resource.bucket]);
   return <div className="document-viewer">
     <div className="resource-row"><FileText size={20} /><span><strong>{resource.name}</strong><small>{resource.type} · {fileSize(resource.size)}</small></span>
       {url && <div className="form-actions">{compact && (resource.type === "application/pdf" || resource.type.startsWith("image/")) &&

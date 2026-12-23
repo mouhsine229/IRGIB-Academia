@@ -54,7 +54,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, data, personId } = useDemo();
+  const { role, data, personId, signOut } = useDemo();
   const path = usePathname();
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>)}</nav>
       </div>)}</div>
       <div className="side-profile"><Link href={`${base}/profil`} onClick={() => setDrawer(false)}>{role === "TEACHER" ? <TeacherAvatar person={person} /> : <span className="avatar">{initials}</span>}<span><strong>{fullName(person)}</strong><small>{roleLabels[role]}</small></span></Link>
-        <Link className="side-exit" href="/connexion" aria-label="Retour à la connexion"><LogOut size={18} /></Link>
+        <button className="side-exit" type="button" aria-label="Se déconnecter" onClick={() => { void signOut().finally(() => router.push("/connexion")); }}><LogOut size={18} /></button>
       </div>
     </aside>
     <div className="workspace">

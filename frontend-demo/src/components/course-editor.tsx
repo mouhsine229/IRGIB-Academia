@@ -111,13 +111,15 @@ export function CourseEditor({ id }: { id?: string }) {
     if (!targetGroup || !cycle || !type) return;
     setBusy(true); setError("");
     try {
+      const courseId = id ?? uid("course");
       let resource = savedFile;
       if (file) {
         const key = uid("document");
-        await saveDemoFile(key, file);
-        resource = { id: key, fileKey: key, name: file.name, type: file.type, size: file.size };
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const path = `${courseId}/${key}-${safeName}`;
+        await saveDemoFile("course-materials", path, file);
+        resource = { id: key, fileKey: path, bucket: "course-materials", name: file.name, type: file.type, size: file.size };
       }
-      const courseId = id ?? uid("course");
       const course: Course = {
         ...(original ?? { semester: "Semestre 1", year: targetGroup.year }),
         id: courseId, title: title.trim(), description: description.trim(), subject: program,
@@ -129,7 +131,7 @@ export function CourseEditor({ id }: { id?: string }) {
       };
       const session: CourseSession = existing ? { ...existing, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes }
         : { id: uid("session"), courseId, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes, attempts: 1, status: "Ouverte", token: uid("demo") };
-      mutate(d => {
+      const saved = await mutate(d => {
         const pos = d.courses.findIndex(c => c.id === courseId);
         if (pos >= 0) d.courses[pos] = course; else d.courses.unshift(course);
         const assignment = d.assignments.find(a => a.courseId === courseId);
@@ -142,6 +144,7 @@ export function CourseEditor({ id }: { id?: string }) {
           d.people.filter(p => p.role === "STUDENT" && p.classId === targetGroup.id).forEach(p => enrollExistingCourses(d, p.id));
         } else publishSession(d, session);
       }, id ? "Cours modifié." : "Cours publié.");
+      if (!saved) throw new Error("Le cours n’a pas pu être enregistré dans la base.");
       setSuccess(session);
     } catch { setError("Impossible d’enregistrer le support."); }
     finally { setBusy(false); }

@@ -56,7 +56,7 @@ export function EssaySubmission({ course, entry, sessionId, duration, closes }: 
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fallbackStart] = useState(() => Date.now());
-  const deadline = Math.min((entry.startedAt ?? fallbackStart) + duration * 60_000, new Date(closes).getTime() || Infinity);
+  const deadline = entry.dueAt ? new Date(entry.dueAt).getTime() : Math.min((entry.startedAt ?? fallbackStart) + duration * 60_000, new Date(closes).getTime() || Infinity);
   const [remaining, setRemaining] = useState(() => Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
   const entryId = entry.id;
   useEffect(() => {
@@ -90,14 +90,17 @@ export function EssaySubmission({ course, entry, sessionId, duration, closes }: 
       const resources: Resource[] = [];
       for (const file of files) {
         const key = uid("remise");
-        await saveDemoFile(key, file);
-        resources.push({ id: key, fileKey: key, name: file.name, type: file.type, size: file.size });
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const path = `${course.id}/${entry.studentId}/${key}-${safeName}`;
+        await saveDemoFile("student-submissions", path, file);
+        resources.push({ id: key, fileKey: path, bucket: "student-submissions", name: file.name, type: file.type, size: file.size });
       }
-      mutate(d => {
+      const saved = await mutate(d => {
         const e = d.enrollments.find(x => x.id === entry.id)!;
         e.status = "Soumis"; e.submittedAt = new Date().toISOString();
         e.submission = { files: resources, comment: comment.trim() }; delete e.score;
       }, "Travail remis.");
+      if (!saved) throw new Error("La remise n’a pas été enregistrée.");
       router.push("/etudiant/session/" + sessionId);
     } catch { setError("Impossible d’enregistrer les fichiers."); }
     finally { setBusy(false); }

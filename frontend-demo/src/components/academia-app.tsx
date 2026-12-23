@@ -6,7 +6,8 @@ import { useState } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, UserRound, X } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { rolePaths } from "@/lib/types";
-import { classNames, enrollExistingCourses } from "@/lib/demo-repository";
+import { classNames } from "@/lib/demo-repository";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import { AppShell, BrandLogo } from "./app-shell";
 import { AdminPages } from "./admin-pages";
 import { Dashboard } from "./dashboard";
@@ -16,7 +17,7 @@ import { Field, Modal, PageHeader } from "./ui";
 
 export function AcademiaApp() {
   const path = usePathname();
-  const { role, ready, toasts, dismiss } = useDemo();
+  const { role, ready, authenticated, toasts, dismiss } = useDemo();
   const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
   const [prefix, ...parts] = segments;
   let content;
@@ -27,7 +28,8 @@ export function AcademiaApp() {
   else {
     const requested = prefix === "admin" ? "ADMIN" : prefix === "enseignant" ? "TEACHER" : prefix === "etudiant" ? "STUDENT" : null;
     let page;
-    if (!ready && prefix && requested !== role) page = <div className="loading-skeleton" aria-label="Chargement" />;
+    if (!ready) page = <div className="loading-skeleton" aria-label="Chargement" />;
+    else if (requested && !authenticated) page = <Login />;
     else if (requested && requested !== role) page = <><PageHeader title="Espace différent" description="Cette page appartient à un autre espace utilisateur." /><Link className="btn btn-primary" href={rolePaths[role]}>Revenir à mon espace</Link></>;
     else if (!prefix) page = <Dashboard />;
     else if (!requested) page = <><PageHeader title="Page introuvable" description="Cette adresse ne correspond à aucun écran." /><Link className="btn btn-primary" href={rolePaths[role]}>Retour à mon espace</Link></>;
@@ -41,7 +43,7 @@ export function AcademiaApp() {
   </div>)}</div></>;
 }
 function Login() {
-  const { data, chooseRole, notify } = useDemo();
+  const { signIn, notify } = useDemo();
   const router = useRouter();
   const params = useSearchParams();
   const [login, setLogin] = useState("");
@@ -50,21 +52,18 @@ function Login() {
   const [forgot, setForgot] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  function enter(person: (typeof data.people)[number]) {
-    chooseRole(person.role, person.id); notify("Connexion réussie.", "success");
-    const session = params.get("session");
-    router.push(person.role === "STUDENT" && session && data.enrollments.some(e => e.studentId === person.id && e.sessionId === session) ? `/etudiant/session/${session}` : rolePaths[person.role]);
-  }
   return <div className="login-layout">
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
       <h1>IRGIB Academia</h1><p>Le savoir organisé.<br />L’excellence partagée.</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
     <section className="login-form-panel"><div className="login-inner"><div className="eyebrow">Bienvenue</div><h2>Connexion</h2><p>Accédez à votre espace institutionnel.</p>
       <form onSubmit={e => {
         e.preventDefault();
-        const person = data.people.find(p => p.code.toLowerCase() === login.trim().toLowerCase() && p.active);
-        if (!person || !password) { setError("Identifiant ou mot de passe incorrect."); return; }
-        if (person.role === "STUDENT" && !person.registered) { setError("Première connexion requise. Activez votre accès avec votre matricule ci-dessous."); return; }
-        setBusy(true); window.setTimeout(() => { setBusy(false); enter(person); }, 250);
+        setBusy(true); setError("");
+        void signIn(login, password).then(role => {
+          notify("Connexion réussie.", "success"); router.push(rolePaths[role]);
+        }).catch(reason => {
+          setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
+        }).finally(() => setBusy(false));
       }}>
         <Field label="Identifiant ou matricule"><input required value={login} onChange={e => setLogin(e.target.value)} placeholder="Votre identifiant" /></Field>
         <Field label="Mot de passe"><span className="password-input"><input required type={visible ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Masquer" : "Afficher"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></Field>
@@ -78,37 +77,45 @@ function Login() {
   </div>;
 }
 function Welcome() {
-  const { data, mutate, chooseRole, notify } = useDemo();
+  const { notify } = useDemo();
   const router = useRouter();
   const params = useSearchParams();
   const [code, setCode] = useState("");
   const [personId, setPersonId] = useState("");
+  const person = personId;
+  const [verifiedName, setVerifiedName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const person = data.people.find(p => p.id === personId);
-  function verify(event: React.FormEvent) {
+  const [busy, setBusy] = useState(false);
+  async function verify(event: React.FormEvent) {
     event.preventDefault();
-    const found = data.people.find(p => p.role === "STUDENT" && p.active && p.code.toLowerCase() === code.trim().toLowerCase());
-    if (!found) { setError("Matricule non reconnu. Vérifiez votre matricule ou rapprochez-vous de l’administration de votre établissement."); return; }
-    if (found.registered) { setError("Ce matricule est déjà inscrit. Utilisez la page de connexion."); return; }
-    setPersonId(found.id); setError("");
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/auth/verify-student", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ matricule: code.trim() }) });
+      const result = await response.json() as { firstName?: string; lastName?: string; error?: string };
+      if (!response.ok) throw new Error(result.error || "Matricule non reconnu. Vérifiez-le ou rapprochez-vous de l’administration.");
+      setVerifiedName([result.firstName, result.lastName].filter(Boolean).join(" "));
+      setPersonId(code.trim());
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Vérification temporairement indisponible."); }
+    finally { setBusy(false); }
   }
-  function register(event: React.FormEvent) {
+  async function register(event: React.FormEvent) {
     event.preventDefault();
     if (password.length < 8 || password !== confirmation) { setError("Choisissez au moins 8 caractères et confirmez le même mot de passe."); return; }
-    mutate(d => {
-      const p = d.people.find(p => p.id === personId)!; p.registered = true;
-      enrollExistingCourses(d, personId);
-    }, "Inscription confirmée.");
-    chooseRole("STUDENT", personId); setDone(true); setError("");
-    const session = params.get("session");
-    window.setTimeout(() => {
-      const enrolled = session && data.enrollments.some(e => e.studentId === personId && e.sessionId === session);
-      notify("Bienvenue dans votre espace étudiant.");
-      router.push(enrolled ? `/etudiant/session/${session}` : "/etudiant");
-    }, 800);
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/auth/activate-student", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ matricule: personId, password }) });
+      const result = await response.json() as { accessToken?: string; refreshToken?: string; error?: string };
+      if (!response.ok || !result.accessToken || !result.refreshToken) throw new Error(result.error || "Activation impossible.");
+      const { error: sessionError } = await getSupabaseClient().auth.setSession({ access_token: result.accessToken, refresh_token: result.refreshToken });
+      if (sessionError) throw sessionError;
+      setDone(true); notify("Inscription confirmée.");
+      const session = params.get("session");
+      router.push(session ? `/etudiant/session/${session}` : "/etudiant");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Activation temporairement indisponible."); }
+    finally { setBusy(false); }
   }
   return <div className="login-layout welcome-layout">
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content">
@@ -118,13 +125,13 @@ function Welcome() {
       <div className="eyebrow">Espace étudiant · Première connexion</div><h2>{done ? "Inscription confirmée" : person ? "Définir mon mot de passe" : "Bienvenue à l’Académie"}</h2>
       {done ? <div className="registration-success" role="status"><CheckCircle2 size={42} /> Ouverture de votre espace…</div> : !person ?
         <><p>Renseignez votre matricule pour activer votre accès étudiant.</p>
-          <form onSubmit={verify}><Field label="Numéro matricule"><input required value={code} onChange={e => setCode(e.target.value)} placeholder="Ex. ETU-001" /></Field>
-            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary">Vérifier mon matricule <ArrowRight size={16} /></button></form>
-        </> : <><div className="registration-success"><CheckCircle2 size={24} /> Matricule confirmé · {person.first} {person.last}</div>
+          <form onSubmit={verify}><Field label="Numéro matricule"><input required value={code} onChange={e => setCode(e.target.value)} placeholder="Votre numéro matricule" /></Field>
+            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy ? "Vérification…" : "Vérifier mon matricule"} <ArrowRight size={16} /></button></form>
+        </> : <><div className="registration-success"><CheckCircle2 size={24} /> Matricule confirmé{verifiedName ? ` · ${verifiedName}` : ""}</div>
           <form onSubmit={register}><Field label="Nouveau mot de passe"><input required type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} /></Field>
             <Field label="Confirmer le mot de passe"><input required type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></Field>
-            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary">Terminer l’inscription <ArrowRight size={16} /></button>
-            <button type="button" className="btn btn-ghost" onClick={() => { setPersonId(""); setError(""); }}>Modifier le matricule</button></form></>}
+            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy ? "Activation…" : "Terminer l’inscription"} <ArrowRight size={16} /></button>
+            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { setPersonId(""); setVerifiedName(""); setError(""); }}>Modifier le matricule</button></form></>}
       <div className="demo-access"><div className="section-kicker">Déjà inscrit</div><Link className="btn btn-outline" href={`/connexion?session=${encodeURIComponent(params.get("session") ?? "")}`}>Me connecter <ArrowRight size={16} /></Link></div>
     </div></section>
   </div>;

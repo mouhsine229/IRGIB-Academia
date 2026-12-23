@@ -1,47 +1,81 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { createDemoData } from "./demo-data";
-import { demoRepository } from "./demo-repository";
-import { identities, type DemoData, type Role } from "./types";
+import { loadInstitutionData, persistDataChanges } from "./supabase/data";
+import type { DemoData, Role } from "./types";
+import { getInstitutionProfile, getSupabaseClient, signInInstitution, type InstitutionProfile } from "./supabase/client";
 
 export type ToastTone = "success" | "info" | "warning" | "error";
 type Toast = { id: number; message: string; tone: ToastTone };
 type DemoContextValue = {
-  data: DemoData; role: Role; personId: string; ready: boolean; toasts: Toast[];
-  chooseRole: (role: Role, personId?: string) => void;
-  mutate: (change: (draft: DemoData) => void, message?: string) => void;
+  data: DemoData; role: Role; personId: string; ready: boolean; authenticated: boolean; profile: InstitutionProfile | null; toasts: Toast[];
+  signIn: (identifier: string, password: string) => Promise<Role>;
+  signOut: () => Promise<void>;
+  mutate: (change: (draft: DemoData) => void, message?: string) => Promise<boolean>;
   notify: (message: string, tone?: ToastTone) => void;
-  dismiss: (id: number) => void; reset: () => void;
+  dismiss: (id: number) => void;
 };
 const Context = createContext<DemoContextValue | null>(null);
+const emptyData: DemoData = { people: [], classes: [], courses: [], assignments: [], sessions: [], enrollments: [], notices: [], preferences: {} };
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState(createDemoData);
+  const [data, setData] = useState(emptyData);
   const current = useRef(data);
   const [role, setRole] = useState<Role>("ADMIN");
-  const [personId, setPersonId] = useState(identities.ADMIN);
+  const [personId, setPersonId] = useState("");
+  const [profile, setProfile] = useState<InstitutionProfile | null>(null);
+  const [authenticated, setAuthenticated] = useState(false);
   const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const counter = useRef(0);
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = demoRepository.load();
-        if (saved) {
-          current.current = saved; setData(saved);
-        }
-        const savedRole = sessionStorage.getItem("irgib-demo-role");
-        if (savedRole === "ADMIN" || savedRole === "TEACHER" || savedRole === "STUDENT") {
-          setRole(savedRole);
-          const savedPerson = sessionStorage.getItem("irgib-demo-person");
-          setPersonId(current.current.people.find(p => p.id === savedPerson && p.role === savedRole)?.id ?? identities[savedRole]);
-        }
-      } catch {
-        setToasts([{ id: ++counter.current, tone: "warning", message: "Les informations enregistrées sont indisponibles. Réessayez plus tard." }]);
+    let alive = true;
+    const profileToPerson = (item: InstitutionProfile) => ({
+      id: item.id, first: item.first_name, last: item.last_name,
+      role: item.role.toUpperCase() as Role, classId: item.class_id ?? undefined,
+      active: item.active, code: item.matricule ?? item.id, registered: true,
+      photo: item.photo_path ? { id: item.photo_path, name: "Photo de profil", type: "image", size: 0, fileKey: item.photo_path } : undefined,
+    });
+    const syncSession = async (userId: string | null) => {
+      if (!userId) {
+        if (alive) { setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId(""); }
+        return;
       }
-      setReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
+      try {
+        const institutionProfile = await getInstitutionProfile(userId);
+        if (!alive) return;
+        setProfile(institutionProfile);
+        setAuthenticated(true);
+        const nextRole = institutionProfile.role.toUpperCase() as Role;
+        setRole(nextRole); setPersonId(institutionProfile.id);
+        const nextData = await loadInstitutionData();
+        nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
+        nextData.people.unshift(profileToPerson(institutionProfile));
+        current.current = nextData; setData(nextData);
+      } catch {
+        if (alive) { setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId(""); }
+        await getSupabaseClient().auth.signOut();
+      }
+    };
+    const start = async () => {
+      try {
+        const client = getSupabaseClient();
+        const { data: { session } } = await client.auth.getSession();
+        await syncSession(session?.user.id ?? null);
+        const { data: { subscription } } = client.auth.onAuthStateChange((_event, sessionNow) => {
+          void syncSession(sessionNow?.user.id ?? null);
+        });
+        if (alive) setReady(true);
+        return () => subscription.unsubscribe();
+      } catch {
+        if (alive) {
+          setAuthenticated(false); setProfile(null); setReady(true);
+          setToasts(old => [...old.slice(-3), { id: ++counter.current, tone: "error", message: "La connexion à Supabase est indisponible." }]);
+        }
+      }
+    };
+    let unsubscribe = () => {};
+    void start().then(cleanup => { if (cleanup) unsubscribe = cleanup; else unsubscribe(); });
+    return () => { alive = false; unsubscribe(); };
   }, []);
   const dismiss = useCallback((id: number) => setToasts(old => old.filter(t => t.id !== id)), []);
   const notify = useCallback((message: string, tone: ToastTone = "success") => {
@@ -49,25 +83,41 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setToasts(old => [...old.slice(-3), { id, message, tone }]);
     window.setTimeout(() => dismiss(id), tone === "error" ? 8000 : 4500);
   }, [dismiss]);
-  const chooseRole = useCallback((next: Role, selectedPerson?: string) => {
-    const id = selectedPerson ?? identities[next];
-    setRole(next); setPersonId(id);
-    try { sessionStorage.setItem("irgib-demo-role", next); sessionStorage.setItem("irgib-demo-person", id); } catch { /* UI remains usable. */ }
+  const signIn = useCallback(async (identifier: string, password: string) => {
+    const { profile: institutionProfile } = await signInInstitution(identifier, password);
+    setProfile(institutionProfile); setAuthenticated(true);
+    const nextRole = institutionProfile.role.toUpperCase() as Role;
+    setRole(nextRole); setPersonId(institutionProfile.id);
+    const nextData = await loadInstitutionData();
+    nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
+    nextData.people.unshift({ id: institutionProfile.id, first: institutionProfile.first_name, last: institutionProfile.last_name, role: nextRole, classId: institutionProfile.class_id ?? undefined, active: institutionProfile.active, code: institutionProfile.matricule ?? institutionProfile.id, registered: true });
+    current.current = nextData; setData(nextData);
+    return nextRole;
   }, []);
-  const mutate = useCallback((change: (draft: DemoData) => void, message?: string) => {
+  const signOut = useCallback(async () => {
+    await getSupabaseClient().auth.signOut();
+    setAuthenticated(false); setProfile(null); setRole("ADMIN"); setPersonId(""); current.current = emptyData; setData(emptyData);
+  }, []);
+  const mutate = useCallback(async (change: (draft: DemoData) => void, message?: string) => {
+    if (!authenticated || !profile) {
+      notify("Connectez-vous pour enregistrer cette modification.", "error");
+      return false;
+    }
+    const before = current.current;
     const next = structuredClone(current.current);
     change(next);
-    current.current = next; setData(next);
-    try { demoRepository.save(next); } catch { notify("Le stockage local est indisponible. Les modifications restent dans cette page.", "warning"); return; }
-    if (message) notify(message);
-  }, [notify]);
-  const reset = useCallback(() => {
-    const next = createDemoData(); current.current = next; setData(next);
-    setPersonId(identities[role]);
-    try { demoRepository.clear(); sessionStorage.setItem("irgib-demo-person", identities[role]); } catch { /* No stored data to remove. */ }
-    notify("Les données de démonstration ont été réinitialisées.");
-  }, [notify, role]);
-  return <Context.Provider value={{ data, role, personId, ready, toasts, chooseRole, mutate, notify, dismiss, reset }}>{children}</Context.Provider>;
+    try {
+      await persistDataChanges(before, next, profile);
+      const persisted = await loadInstitutionData();
+      current.current = persisted; setData(persisted);
+      if (message) notify(message);
+      return true;
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "La modification n’a pas pu être enregistrée.", "error");
+      return false;
+    }
+  }, [authenticated, profile, notify]);
+  return <Context.Provider value={{ data, role, personId, ready, authenticated, profile, toasts, signIn, signOut, mutate, notify, dismiss }}>{children}</Context.Provider>;
 }
 export function useDemo() {
   const context = useContext(Context);

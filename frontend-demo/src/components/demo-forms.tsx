@@ -23,14 +23,21 @@ export function LinkShare({ token }: { token: string }) {
 
 type FormField = { key: string; label: string; options?: { value: string; label: string }[]; type?: string; required?: boolean };
 export function DemoForm({ title, fields, initial = {}, onSave, onClose }: {
-  title: string; fields: FormField[]; initial?: Record<string, string>; onSave: (values: Record<string, string>) => void; onClose: () => void;
+  title: string; fields: FormField[]; initial?: Record<string, string>; onSave: (values: Record<string, string>) => void | boolean | Promise<void | boolean>; onClose: () => void;
 }) {
   const [values, setValues] = useState<Record<string, string>>(initial);
-  return <Modal title={title} onClose={onClose}><form onSubmit={e => { e.preventDefault(); onSave(values); onClose(); }}>
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return <Modal title={title} onClose={onClose}><form onSubmit={e => {
+    e.preventDefault(); setBusy(true); setError("");
+    void Promise.resolve(onSave(values)).then(result => { if (result === false) throw new Error("Enregistrement impossible. Vérifiez les informations et réessayez."); onClose(); })
+      .catch(reason => setError(reason instanceof Error ? reason.message : "Enregistrement impossible."))
+      .finally(() => setBusy(false));
+  }}>
     <div className="stack">{fields.map(f => <Field key={f.key} label={f.label + (f.required ? " *" : "")}>
       {f.options ? <select required={f.required} value={values[f.key] ?? ""} onChange={e => setValues({ ...values, [f.key]: e.target.value })}><option value="">Sélectionner</option>{f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
         : <input type={f.type ?? "text"} required={f.required} value={values[f.key] ?? ""} onChange={e => setValues({ ...values, [f.key]: e.target.value })} />}
-    </Field>)}</div><div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><button className="btn btn-primary" type="submit"><Check size={16} /> Enregistrer</button></div>
+    </Field>)}</div>{error && <p className="field-error" role="alert">{error}</p>}<div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button><button className="btn btn-primary" type="submit" disabled={busy}><Check size={16} /> {busy ? "Enregistrement…" : "Enregistrer"}</button></div>
   </form></Modal>;
 }
 export function CreateEntityButton({ kind }: { kind: "student" | "teacher" }) {
@@ -41,11 +48,12 @@ export function CreateEntityButton({ kind }: { kind: "student" | "teacher" }) {
     {open && <FormationEditor onClose={() => setOpen(false)} />}</>;
   const fields: FormField[] = [
     { key: "first", label: "Prénom", required: true }, { key: "last", label: "Nom", required: true },
-    { key: "code", label: "Matricule", required: true }, { key: "subject", label: "Matière", required: true },
+    { key: "code", label: "Matricule", required: true }, { key: "email", label: "Adresse e-mail institutionnelle", type: "email", required: true },
+    { key: "password", label: "Mot de passe initial", type: "password", required: true }, { key: "subject", label: "Matière", required: true },
   ];
   return <><button className="btn btn-primary" onClick={() => setOpen(true)}><Plus size={17} />Ajouter un enseignant</button>
     {open && <DemoForm title="Ajouter un enseignant" fields={fields} onClose={() => setOpen(false)} onSave={v => mutate(d => {
-      d.people.push({ id: uid("person"), first: v.first, last: v.last, code: v.code, role: "TEACHER", active: true, subject: v.subject });
+      d.people.push({ id: uid("person"), first: v.first, last: v.last, code: v.code, email: v.email, initialPassword: v.password, role: "TEACHER", active: true, subject: v.subject });
     }, "Enseignant ajouté.")} />}</>;
 }
 function FormationEditor({ onClose }: { onClose: () => void }) {

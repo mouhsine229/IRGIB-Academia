@@ -1,22 +1,5 @@
 import type { DemoData, Role } from "./types";
-import { upgradePrograms } from "./programs";
-const storageKey = "irgib-academia-frontend-v1";
-export interface FrontendRepository {
-  load(): DemoData | null;
-  save(data: DemoData): void;
-  clear(): void;
-}
-export const demoRepository: FrontendRepository = {
-  load() {
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return null;
-    const parsed = JSON.parse(saved) as DemoData;
-    return Array.isArray(parsed.courses) && Array.isArray(parsed.people) && Array.isArray(parsed.enrollments) ? upgradePrograms(parsed) : null;
-  },
-  save(data) { localStorage.setItem(storageKey, JSON.stringify(data)); },
-  clear() { localStorage.removeItem(storageKey); },
-};
-export const uid = (prefix: string) => `${prefix}-${globalThis.crypto.randomUUID()}`;
+export const uid = (_prefix: string) => globalThis.crypto.randomUUID();
 export const fullName = (p?: { first: string; last: string }) => p ? `${p.first} ${p.last}` : "Non attribué";
 export const formatDate = (value: string) => {
   if (!value) return "—";

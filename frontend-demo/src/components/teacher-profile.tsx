@@ -16,7 +16,7 @@ export function TeacherAvatar({ person, size = 42 }: { person?: Person; size?: n
     if (!key) return;
     let active = true;
     let objectUrl = "";
-    void loadDemoFile(key).then(blob => {
+    void loadDemoFile(key, "teacher-photos").then(blob => {
       if (!active || !blob) return;
       objectUrl = URL.createObjectURL(blob); setUrl(objectUrl);
     }).catch(() => { if (active) setUrl(""); });
@@ -45,9 +45,12 @@ export function PhotoEditor({ person, onSaved }: { person: Person; onSaved?: () 
     setBusy(true);
     try {
       const key = uid("photo");
-      await saveDemoFile(key, file);
-      const photo: Resource = { id: key, fileKey: key, name: file.name, type: file.type, size: file.size };
-      mutate(d => { d.people.find(p => p.id === person.id)!.photo = photo; }, "Photo enregistrée.");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const path = `${person.id}/${key}-${safeName}`;
+      await saveDemoFile("teacher-photos", path, file);
+      const photo: Resource = { id: key, fileKey: path, bucket: "teacher-photos", name: file.name, type: file.type, size: file.size };
+      const saved = await mutate(d => { d.people.find(p => p.id === person.id)!.photo = photo; }, "Photo enregistrée.");
+      if (!saved) throw new Error("La photo n’a pas pu être enregistrée au profil.");
       setFile(null); setPreview(""); setError(""); onSaved?.();
     } catch { setError("Impossible d’enregistrer la photo."); }
     finally { setBusy(false); }
