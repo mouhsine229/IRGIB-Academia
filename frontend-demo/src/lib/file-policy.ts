@@ -1,8 +1,8 @@
 export const supportPolicy = {
-  accept: ".pdf,.png,.jpg,.jpeg",
-  types: ["application/pdf", "image/png", "image/jpeg"],
+  accept: ".pdf,.png,.jpg,.jpeg,.mp4,.webm",
+  types: ["application/pdf", "image/png", "image/jpeg", "video/mp4", "video/webm"],
   maxBytes: 20 * 1024 * 1024,
-  label: "PDF, PNG ou JPEG · 20 Mo maximum",
+  label: "PDF, PNG, JPEG, vidéo MP4 ou WebM · 20 Mo maximum",
 };
 export const photoPolicy = {
   accept: ".png,.jpg,.jpeg",

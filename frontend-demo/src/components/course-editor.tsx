@@ -204,7 +204,7 @@ export function CourseEditor({ id }: { id?: string }) {
           <Field label="Clôture"><input type="datetime-local" value={closes} onChange={e => setCloses(e.target.value)} /></Field>
         </div>
       </div>}
-      {step === 1 && <div className="stack"><p>Ajoutez le document que les étudiants consulteront avant l’exercice.</p>
+      {step === 1 && <div className="stack"><p>Ajoutez le support que les étudiants consulteront avant l’exercice, en document ou en vidéo.</p>
         <FileDrop accept={supportPolicy.accept} hint={supportPolicy.label} onFile={selectFile} />
         {file && fileUrl && <DocumentViewer compact key={fileUrl} resource={{ id: "preview", name: file.name, type: file.type, size: file.size, preview: fileUrl }} />}
         {!file && savedFile && <DocumentViewer compact resource={savedFile} />}

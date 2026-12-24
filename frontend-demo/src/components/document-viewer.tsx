@@ -24,12 +24,15 @@ export function DocumentViewer({ resource, compact = false }: { resource: Resour
   }, [resource.fileKey, resource.bucket]);
   return <div className="document-viewer">
     <div className="resource-row"><FileText size={20} /><span><strong>{resource.name}</strong><small>{resource.type} · {fileSize(resource.size)}</small></span>
-      {url && <div className="form-actions">{compact && (resource.type === "application/pdf" || resource.type.startsWith("image/")) &&
+      {url && <div className="form-actions">{compact && (resource.type === "application/pdf" || resource.type.startsWith("image/") || resource.type.startsWith("video/")) &&
         <button className="btn btn-outline" aria-expanded={open} onClick={() => setOpen(!open)}><Eye size={16} /> {open ? "Masquer l’aperçu" : "Afficher l’aperçu"}</button>}
         {resource.type === "application/pdf" && open && <a className="btn btn-outline" href={url} target="_blank" rel="noreferrer"><ExternalLink size={16} /> Ouvrir le PDF</a>}
         <a className="btn btn-outline" href={url} download={resource.name}><Download size={16} /> Télécharger</a></div>}</div>
     {error ? <p className="field-error" role="alert">{error}</p> : url && !open ? null : url && resource.type.startsWith("image/")
       ? <Image className="document-image" src={url} alt={resource.name} width={1000} height={700} unoptimized />
+      : url && resource.type.startsWith("video/") ? <video className="course-video" controls playsInline preload="metadata" aria-label={resource.name}>
+        <source src={url} type={resource.type} />Votre navigateur ne peut pas lire cette vidéo. Téléchargez le fichier pour la consulter.
+      </video>
       : url && resource.type === "application/pdf" ? <iframe className="document-frame" src={url} title={resource.name} />
       : <p className="muted">{url ? "Téléchargez ce document pour le consulter." : resource.fileKey ? "Chargement du document…" : "Aucun document joint."}</p>}
   </div>;
