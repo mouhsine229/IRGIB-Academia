@@ -188,7 +188,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       if (message) notify(message);
       return true;
     } catch (error) {
-      notify(error instanceof Error ? error.message : "La modification n’a pas pu être enregistrée.", "error");
+      const detail = error instanceof Error
+        ? error.message
+        : error && typeof error === "object" && "message" in error && typeof error.message === "string"
+          ? error.message
+          : "La modification n’a pas pu être enregistrée.";
+      notify(detail, "error");
       return false;
     }
   }, [authenticated, profile, notify]);

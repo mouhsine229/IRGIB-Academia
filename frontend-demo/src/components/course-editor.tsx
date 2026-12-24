@@ -110,6 +110,7 @@ export function CourseEditor({ id }: { id?: string }) {
     }
     if (!targetGroup || !cycle || !type) return;
     setBusy(true); setError("");
+    let stage: "support" | "course" = "support";
     try {
       const courseId = id ?? uid("course");
       let resource = savedFile;
@@ -131,6 +132,7 @@ export function CourseEditor({ id }: { id?: string }) {
       };
       const session: CourseSession = existing ? { ...existing, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes }
         : { id: uid("session"), courseId, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes, attempts: 1, status: "Ouverte", token: uid("demo") };
+      stage = "course";
       const saved = await mutate(d => {
         const pos = d.courses.findIndex(c => c.id === courseId);
         if (pos >= 0) d.courses[pos] = course; else d.courses.unshift(course);
@@ -146,7 +148,11 @@ export function CourseEditor({ id }: { id?: string }) {
       }, id ? "Cours modifié." : "Cours publié.");
       if (!saved) throw new Error("Le cours n’a pas pu être enregistré dans la base.");
       setSuccess(session);
-    } catch { setError("Impossible d’enregistrer le support."); }
+    } catch (reason) {
+      setError(stage === "support"
+        ? reason instanceof Error ? reason.message : "Impossible de téléverser le support."
+        : "L’enregistrement du cours a échoué. Consultez le message de notification pour connaître la cause.");
+    }
     finally { setBusy(false); }
   }
   if (id && !original) return <PageHeader title="Cours introuvable" />;
