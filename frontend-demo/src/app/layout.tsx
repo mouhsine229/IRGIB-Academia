@@ -1,11 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { DemoProvider } from "@/lib/demo-store";
+import { PwaRegistration } from "@/components/pwa-registration";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 
 export const metadata: Metadata = {
   title: "IRGIB Academia",
   description: "Plateforme institutionnelle IRGIB Academia",
+  applicationName: "IRGIB Academia",
+  appleWebApp: { capable: true, title: "IRGIB Academia", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
+export const viewport: Viewport = { themeColor: "#0b2b56" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="fr"><body><DemoProvider>{children}</DemoProvider></body></html>;
+  return <html lang="fr"><body><DemoProvider>{children}<PwaRegistration /><PwaInstallButton /></DemoProvider></body></html>;
 }

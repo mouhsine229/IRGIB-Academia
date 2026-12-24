@@ -1,5 +1,13 @@
 # IRGIB Academia
 
+## Installer un espace sur un appareil
+
+Chaque espace peut être installé séparément depuis son adresse dédiée : `/admin/` pour l’administration, `/enseignant/` pour les enseignants et `/etudiant/` pour les étudiants. Ouvrez l’espace souhaité, puis utilisez **Installer l’espace**.
+
+- Chrome et Edge sur ordinateur ou Android : confirmez l’installation proposée par le navigateur.
+- iPhone et iPad : ouvrez le site dans Safari, touchez **Partager**, puis **Sur l’écran d’accueil** et **Ajouter**.
+- Les raccourcis ouvrent directement leur espace. Une connexion internet reste requise pour consulter les données institutionnelles; les données privées ne sont pas mises en cache hors ligne.
+
 Application institutionnelle Next.js connectée à Supabase. Les espaces sont séparés et s’ouvrent par leur adresse directe. Aucune page publique ne présente la liste des espaces.
 
 ## Adresses publiques
