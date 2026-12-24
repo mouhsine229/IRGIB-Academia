@@ -49,7 +49,7 @@ const navigation: Record<Role, { title: string; items: NavItem[] }[]> = {
 };
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return <div className={`brand-logo ${compact ? "brand-compact" : ""}`}>
-    <span className="brand-mark"><Image src="/brand/Sans titre.png" alt="Blason officiel IRGIB AFRICA" width={54} height={54} priority unoptimized /></span>
+    <span className="brand-mark"><Image src="/icons/icon-192.png" alt="Icône IRGIB Academia" width={54} height={54} priority unoptimized /></span>
     {!compact && <span className="brand-text"><strong>IRGIB Academia</strong><small>IRGIB AFRICA</small></span>}
   </div>;
 }
