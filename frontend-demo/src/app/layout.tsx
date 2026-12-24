@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   description: "Plateforme institutionnelle IRGIB Academia",
   applicationName: "IRGIB Academia",
   appleWebApp: { capable: true, title: "IRGIB Academia", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
+    shortcut: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 export const viewport: Viewport = { themeColor: "#0b2b56" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
