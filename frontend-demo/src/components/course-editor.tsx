@@ -143,7 +143,7 @@ export function CourseEditor({ id }: { id?: string }) {
           d.sessions = d.sessions.map(s => s.id === session.id ? session : s);
           if (existing.teacherId !== teacher) addNotice(d, teacher, "Nouveau cours attribué", course.title, "/enseignant/mes-cours/" + courseId, "Sessions");
           d.enrollments = d.enrollments.filter(e => e.sessionId !== session.id || d.people.some(p => p.id === e.studentId && p.classId === targetGroup.id));
-          d.people.filter(p => p.role === "STUDENT" && p.classId === targetGroup.id).forEach(p => enrollExistingCourses(d, p.id));
+          d.people.filter(p => p.role === "STUDENT" && p.registered !== false && p.classId === targetGroup.id).forEach(p => enrollExistingCourses(d, p.id));
         } else publishSession(d, session);
       }, id ? "Cours modifié." : "Cours publié.");
       if (!saved) throw new Error("Le cours n’a pas pu être enregistré dans la base.");

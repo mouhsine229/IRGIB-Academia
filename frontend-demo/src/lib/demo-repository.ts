@@ -22,7 +22,7 @@ export function addNotice(data: DemoData, personId: string, title: string, body:
 export function publishSession(data: DemoData, session: DemoData["sessions"][number]) {
   data.sessions.unshift(session);
   data.courses.find(c => c.id === session.courseId)!.status = "Publié";
-  const students = data.people.filter(p => p.role === "STUDENT" && p.active && session.classIds.includes(p.classId ?? ""));
+  const students = data.people.filter(p => p.role === "STUDENT" && p.active && p.registered !== false && session.classIds.includes(p.classId ?? ""));
   students.forEach(p => {
     data.enrollments.push({ id: uid("enrollment"), sessionId: session.id, studentId: p.id, status: "À commencer", section: 0, checks: {}, answers: {} });
     addNotice(data, p.id, "Nouvelle session", courseName(data, session.courseId), `/etudiant/session/${session.id}`, "Sessions");
@@ -31,7 +31,7 @@ export function publishSession(data: DemoData, session: DemoData["sessions"][num
 }
 export function enrollExistingCourses(data: DemoData, studentId: string) {
   const student = data.people.find(p => p.id === studentId && p.role === "STUDENT");
-  if (!student?.classId) return;
+  if (!student?.classId || student.registered === false) return;
   for (const session of data.sessions) {
     if (!session.classIds.includes(student.classId) || ["Annulée", "Archivée", "Brouillon"].includes(session.status)) continue;
     if (data.enrollments.some(e => e.studentId === studentId && e.sessionId === session.id)) continue;
