@@ -14,13 +14,12 @@ export async function POST(request: Request) {
     if (authError || !auth.user) return NextResponse.json({ error: "Session invalide." }, { status: 401 });
     const { data: caller, error: callerError } = await admin.from("profiles").select("role,active").eq("id", auth.user.id).single();
     if (callerError || caller.role !== "admin" || caller.active !== true) return NextResponse.json({ error: "Action réservée à l’administration." }, { status: 403 });
-    const body = await request.json() as { email?: unknown; firstName?: unknown; lastName?: unknown; subject?: unknown };
+    const body = await request.json() as { email?: unknown; firstName?: unknown; lastName?: unknown };
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const firstName = typeof body.firstName === "string" ? body.firstName.trim() : "";
     const lastName = typeof body.lastName === "string" ? body.lastName.trim() : "";
-    const subject = typeof body.subject === "string" ? body.subject.trim() : "";
-    if (!email.includes("@") || email.length > 254 || !firstName || !lastName || !subject) {
-      return NextResponse.json({ error: "Renseignez le nom, le prénom, l’adresse e-mail et la matière." }, { status: 400 });
+    if (!email.includes("@") || email.length > 254 || !firstName || !lastName) {
+      return NextResponse.json({ error: "Renseignez le prénom, le nom et l’adresse e-mail." }, { status: 400 });
     }
     const { data: existingProfile, error: existingProfileError } = await admin
       .from("profiles")
@@ -42,7 +41,7 @@ export async function POST(request: Request) {
     const temporaryPassword = randomBytes(32).toString("base64url");
     const { data, error } = await admin.auth.admin.createUser({
       email, password: temporaryPassword, email_confirm: true, app_metadata: { role: "teacher" },
-      user_metadata: { matricule, first_name: firstName, last_name: lastName, subject },
+      user_metadata: { matricule, first_name: firstName, last_name: lastName },
     });
     if (error) {
       logServerRouteError("create-teacher-auth", error);

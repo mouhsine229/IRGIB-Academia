@@ -54,7 +54,6 @@ function CreateTeacherButton() {
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
   const [teacherId, setTeacherId] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,7 +65,7 @@ function CreateTeacherButton() {
       if (!session) throw new Error("Session d’administration absente.");
       const response = await fetch("/api/admin/create-teacher", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ firstName: first.trim(), lastName: last.trim(), email: email.trim(), subject: subject.trim() }),
+        body: JSON.stringify({ firstName: first.trim(), lastName: last.trim(), email: email.trim() }),
       });
       const result = await response.json() as { teacherId?: string; error?: string };
       if (!response.ok || !result.teacherId) throw new Error(result.error ?? "Création du compte enseignant impossible.");
@@ -92,7 +91,6 @@ function CreateTeacherButton() {
         <Field label="Prénom *"><input required value={first} onChange={event => setFirst(event.target.value)} /></Field>
         <Field label="Nom *"><input required value={last} onChange={event => setLast(event.target.value)} /></Field>
         <Field label="Adresse e-mail institutionnelle *"><input required type="email" value={email} onChange={event => setEmail(event.target.value)} /></Field>
-        <Field label="Matière *"><input required value={subject} onChange={event => setSubject(event.target.value)} /></Field>
         <p className="info-box">L’identifiant sera généré automatiquement. Aucun mot de passe n’est demandé ici.</p>
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setOpen(false)} disabled={busy}>Annuler</button><button className="btn btn-primary" disabled={busy}>{busy ? "Création…" : "Créer le compte et générer l’identifiant"}</button></div>
