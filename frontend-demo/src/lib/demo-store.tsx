@@ -28,6 +28,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const counter = useRef(0);
+  const signingIn = useRef(false);
+  const sessionVersion = useRef(0);
+  const subscribeRealtime = useRef<(userId: string) => void>(() => {});
   useEffect(() => {
     let alive = true;
     let realtime: RealtimeChannel | null = null;
@@ -62,42 +65,55 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       });
       realtime = channel.subscribe();
     };
+    subscribeRealtime.current = userId => watchInstitutionData(getSupabaseClient(), userId);
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible" && subscribedUser) void refreshFromRemote();
     };
     window.addEventListener("focus", refreshWhenVisible);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     const syncSession = async (userId: string | null) => {
+      const version = ++sessionVersion.current;
       if (!userId) {
         if (realtime) { void getSupabaseClient().removeChannel(realtime); realtime = null; subscribedUser = ""; }
         if (alive) { setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId(""); }
         return;
       }
+      let institutionProfile: InstitutionProfile;
       try {
-        const institutionProfile = await getInstitutionProfile(userId);
-        if (!alive) return;
-        setProfile(institutionProfile);
-        setAuthenticated(true);
-        const nextRole = institutionProfile.role.toUpperCase() as Role;
-        setRole(nextRole); setPersonId(institutionProfile.id);
+        institutionProfile = await getInstitutionProfile(userId);
+      } catch {
+        if (!alive || version !== sessionVersion.current) return;
+        setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId("");
+        await getSupabaseClient().auth.signOut();
+        return;
+      }
+      if (!alive || version !== sessionVersion.current) return;
+      setProfile(institutionProfile);
+      setAuthenticated(true);
+      const nextRole = institutionProfile.role.toUpperCase() as Role;
+      setRole(nextRole); setPersonId(institutionProfile.id);
+      try {
         const nextData = await loadInstitutionData();
+        if (!alive || version !== sessionVersion.current) return;
         nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
         nextData.people.unshift(profileToPerson(institutionProfile));
         current.current = nextData; setData(nextData);
         watchInstitutionData(getSupabaseClient(), userId);
-      } catch {
-        if (alive) { setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId(""); }
-        await getSupabaseClient().auth.signOut();
+      } catch (error) {
+        if (!alive || version !== sessionVersion.current) return;
+        setToasts(old => [...old.slice(-3), { id: ++counter.current, tone: "error", message: error instanceof Error ? `Session ouverte, données indisponibles : ${error.message}` : "Session ouverte, mais les données ne sont pas disponibles." }]);
       }
     };
     const start = async () => {
       try {
         const client = getSupabaseClient();
-        const { data: { session } } = await client.auth.getSession();
-        await syncSession(session?.user.id ?? null);
         const { data: { subscription } } = client.auth.onAuthStateChange((_event, sessionNow) => {
-          void syncSession(sessionNow?.user.id ?? null);
+          if (signingIn.current) return;
+          const userId = sessionNow?.user.id ?? null;
+          queueMicrotask(() => { if (alive) void syncSession(userId); });
         });
+        const { data: { session } } = await client.auth.getSession();
+        if (alive) await syncSession(session?.user.id ?? null);
         if (alive) setReady(true);
         return () => subscription.unsubscribe();
       } catch {
@@ -109,7 +125,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     };
     let unsubscribe = () => {};
     void start().then(cleanup => { if (cleanup) unsubscribe = cleanup; else unsubscribe(); });
-    return () => { alive = false; unsubscribe(); window.removeEventListener("focus", refreshWhenVisible); document.removeEventListener("visibilitychange", refreshWhenVisible); if (remoteRefreshTimer) window.clearTimeout(remoteRefreshTimer); if (realtime) void getSupabaseClient().removeChannel(realtime); };
+    return () => { alive = false; subscribeRealtime.current = () => {}; unsubscribe(); window.removeEventListener("focus", refreshWhenVisible); document.removeEventListener("visibilitychange", refreshWhenVisible); if (remoteRefreshTimer) window.clearTimeout(remoteRefreshTimer); if (realtime) void getSupabaseClient().removeChannel(realtime); };
   }, []);
   const dismiss = useCallback((id: number) => setToasts(old => old.filter(t => t.id !== id)), []);
   const notify = useCallback((message: string, tone: ToastTone = "success") => {
@@ -118,18 +134,24 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => dismiss(id), tone === "error" ? 8000 : 4500);
   }, [dismiss]);
   const signIn = useCallback(async (identifier: string, password: string, audience?: Role) => {
-    const result = audience === "TEACHER" && !identifier.includes("@")
-      ? await signInTeacherById(identifier, password)
-      : await signInInstitution(identifier, password);
-    const institutionProfile = result.profile;
-    setProfile(institutionProfile); setAuthenticated(true);
-    const nextRole = institutionProfile.role.toUpperCase() as Role;
-    setRole(nextRole); setPersonId(institutionProfile.id);
-    const nextData = await loadInstitutionData();
-    nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
-    nextData.people.unshift({ id: institutionProfile.id, first: institutionProfile.first_name, last: institutionProfile.last_name, role: nextRole, classId: institutionProfile.class_id ?? undefined, active: institutionProfile.active, code: institutionProfile.matricule ?? institutionProfile.id, email: institutionProfile.email ?? undefined, subject: institutionProfile.subject ?? undefined, registered: true });
-    current.current = nextData; setData(nextData);
-    return nextRole;
+    signingIn.current = true;
+    try {
+      const result = audience === "TEACHER" && !identifier.includes("@")
+        ? await signInTeacherById(identifier, password)
+        : await signInInstitution(identifier, password);
+      const institutionProfile = result.profile;
+      setProfile(institutionProfile); setAuthenticated(true);
+      const nextRole = institutionProfile.role.toUpperCase() as Role;
+      setRole(nextRole); setPersonId(institutionProfile.id);
+      const nextData = await loadInstitutionData();
+      nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
+      nextData.people.unshift({ id: institutionProfile.id, first: institutionProfile.first_name, last: institutionProfile.last_name, role: nextRole, classId: institutionProfile.class_id ?? undefined, active: institutionProfile.active, code: institutionProfile.matricule ?? institutionProfile.id, email: institutionProfile.email ?? undefined, subject: institutionProfile.subject ?? undefined, registered: true });
+      current.current = nextData; setData(nextData);
+      subscribeRealtime.current(institutionProfile.id);
+      return nextRole;
+    } finally {
+      signingIn.current = false;
+    }
   }, []);
   const signOut = useCallback(async () => {
     await getSupabaseClient().auth.signOut();
