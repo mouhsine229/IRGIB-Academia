@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FileText, FolderOpen } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { saveDemoFile } from "@/lib/demo-files";
-import { courseName, uid, visibleSessions } from "@/lib/demo-repository";
+import { courseName, uid } from "@/lib/demo-repository";
 import { fileError, fileSize, submissionPolicy } from "@/lib/file-policy";
 import type { Course, Enrollment, Resource } from "@/lib/types";
 import { DocumentViewer } from "./document-viewer";

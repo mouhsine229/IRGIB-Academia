@@ -34,7 +34,7 @@ export function PwaInstallButton() {
   async function install() {
     if (!promptEvent) { setShowHelp(true); return; }
     await promptEvent.prompt();
-    const choice = await promptEvent.userChoice;
+    await promptEvent.userChoice;
     setPromptEvent(null);
   }
 

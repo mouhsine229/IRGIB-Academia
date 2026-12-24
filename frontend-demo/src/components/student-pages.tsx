@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, FileText, Lightbulb } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
-import { courseName, formatDate, personName, visibleSessions } from "@/lib/demo-repository";
+import { formatDate, personName, visibleSessions } from "@/lib/demo-repository";
 import type { CourseSession, Enrollment } from "@/lib/types";
 import { Missing, Notifications, Preferences, Results } from "./admin-pages";
 import { Dashboard } from "./dashboard";

@@ -26,7 +26,7 @@ export type InstitutionProfile = {
   photo_path: string | null;
 };
 
-export function toAuthEmail(identifier: string, user?: User | null) {
+export function toAuthEmail(identifier: string) {
   const value = identifier.trim();
   if (value.includes("@")) return value.toLowerCase();
   const matricule = value.normalize("NFKC").trim().toLowerCase();

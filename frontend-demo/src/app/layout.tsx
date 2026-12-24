@@ -10,7 +10,10 @@ export const metadata: Metadata = {
   applicationName: "IRGIB Academia",
   appleWebApp: { capable: true, title: "IRGIB Academia", statusBarStyle: "default" },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
+    icon: [
+      { url: "/icons/icon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
     shortcut: "/icons/icon-192.png",
     apple: "/icons/apple-touch-icon.png",
   },

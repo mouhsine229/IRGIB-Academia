@@ -25,9 +25,7 @@ const rowsOf = async (table: string) => {
 const sessionStatus: Record<string, SessionStatus> = { draft: "Brouillon", scheduled: "Planifiée", open: "Ouverte", closed: "Clôturée", cancelled: "Annulée", archived: "Archivée" };
 const learningStatus: Record<string, Enrollment["status"]> = { not_started: "À commencer", reading: "Lecture en cours", evaluating: "Évaluation en cours", submitted: "Soumis", expired: "Expiré", not_submitted: "Expiré" };
 const roleMap: Record<string, Role> = { admin: "ADMIN", teacher: "TEACHER", student: "STUDENT" };
-const lowerRole: Record<Role, string> = { ADMIN: "admin", TEACHER: "teacher", STUDENT: "student" };
 const dbSessionStatus: Record<SessionStatus, string> = { "Brouillon": "draft", "Planifiée": "scheduled", "Ouverte": "open", "Clôturée": "closed", "Annulée": "cancelled", "Archivée": "archived" };
-const dbLearningStatus: Record<Enrollment["status"], string> = { "À commencer": "not_started", "Lecture en cours": "reading", "Lecture terminée": "reading", "Évaluation en cours": "evaluating", "Soumis": "submitted", "Expiré": "expired" };
 
 export async function loadInstitutionData(): Promise<DemoData> {
   const [profileRows, registryRows, programRows, classRows, courseRows, courseClassRows, sectionRows, resourceRows, questionRows, keyRows, sessionRows, sessionClassRows, enrollmentRows, attemptRows, answerRows, readingRows, assignmentRows, submissionRows, noticeRows] = await Promise.all([
@@ -167,7 +165,7 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
     }
   }
 
-  const oldCourses = mapById(before.courses); const newCourses = mapById(after.courses);
+  const oldCourses = mapById(before.courses);
   for (const course of after.courses) {
     if (same(oldCourses.get(course.id), course)) continue;
     const session = after.sessions.find(item => item.courseId === course.id);
@@ -212,7 +210,7 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
     }
   }
 
-  const oldSessions = mapById(before.sessions); const newSessions = mapById(after.sessions);
+  const oldSessions = mapById(before.sessions);
   for (const session of after.sessions) {
     if (same(oldSessions.get(session.id), session)) continue;
     const { error } = await client.from("course_sessions").upsert({ id: session.id, course_id: session.courseId, teacher_id: session.teacherId, status: dbSessionStatus[session.status], opens_at: new Date(session.opens).toISOString(), closes_at: new Date(session.closes).toISOString(), duration_minutes: session.duration, max_attempts: session.attempts });
