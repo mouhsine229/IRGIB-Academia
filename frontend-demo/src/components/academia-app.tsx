@@ -7,7 +7,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, UserRo
 import { useDemo } from "@/lib/demo-store";
 import { rolePaths } from "@/lib/types";
 import { classNames } from "@/lib/demo-repository";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { getSupabaseClient, toAuthEmail } from "@/lib/supabase/client";
 import { AppShell, BrandLogo } from "./app-shell";
 import { AdminPages } from "./admin-pages";
 import { Dashboard } from "./dashboard";
@@ -60,6 +60,8 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [forgotBusy, setForgotBusy] = useState(false);
+  const [forgotMessage, setForgotMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const copy = audience === "ADMIN"
@@ -69,6 +71,17 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
       : audience === "STUDENT"
         ? { className: "login-student", eyebrow: "Espace étudiant", title: "Espace étudiant", description: "Accédez à vos cours, vos travaux et vos résultats.", field: "Adresse e-mail ou matricule", placeholder: "Votre adresse e-mail ou matricule", firstConnection: true }
         : { className: "login-generic", eyebrow: "Bienvenue", title: "Connexion", description: "Accédez à votre espace institutionnel.", field: "Adresse e-mail ou matricule", placeholder: "Votre identifiant", firstConnection: true };
+  async function requestPasswordReset() {
+    if (audience === "TEACHER") { setForgotMessage("Contactez l’administration pour recevoir un lien sur votre adresse institutionnelle."); return; }
+    if (!login.trim()) { setForgotMessage("Saisissez d’abord votre adresse e-mail ou votre matricule dans le formulaire de connexion."); return; }
+    setForgotBusy(true); setForgotMessage("");
+    try {
+      const email = audience === "ADMIN" ? login.trim().toLowerCase() : toAuthEmail(login);
+      const { error: resetError } = await getSupabaseClient().auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/mot-de-passe" });
+      setForgotMessage(resetError ? resetError.message : "Si ce compte existe, un lien de réinitialisation a été envoyé.");
+    } catch (reason) { setForgotMessage(reason instanceof Error ? reason.message : "Envoi du lien impossible."); }
+    finally { setForgotBusy(false); }
+  }
   return <div className={`login-layout ${copy.className}`}>
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
       <h1>{audience === "ADMIN" ? "Administration" : audience === "TEACHER" ? "Enseignement" : "IRGIB Academia"}</h1>
@@ -95,7 +108,8 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
       </form>
       {copy.firstConnection && <Link className="text-link" href={audience === "TEACHER" ? "/enseignant/activation" : `/?session=${encodeURIComponent(params.get("session") ?? "")}`}>{audience === "TEACHER" ? "Première connexion avec mon identifiant enseignant" : "Première connexion avec mon matricule"} <ArrowRight size={15} /></Link>}
     </div></section>
-    {forgot && <Modal title="Mot de passe oublié" onClose={() => setForgot(false)}><p>Pour réinitialiser votre mot de passe, contactez l’administration de votre établissement.</p><button className="btn btn-primary" onClick={() => setForgot(false)}>Compris</button></Modal>}
+    {forgot && <Modal title="Mot de passe oublié" onClose={() => { setForgot(false); setForgotMessage(""); }}><p>{audience === "TEACHER" ? "Contactez l’administration pour recevoir le lien sur l’adresse institutionnelle de votre compte." : "Un lien de réinitialisation sera envoyé à l’adresse institutionnelle associée au compte."}</p>
+      {forgotMessage && <p className="info-box" role="status">{forgotMessage}</p>}<div className="modal-actions"><button className="btn btn-outline" onClick={() => setForgot(false)}>Fermer</button><button className="btn btn-primary" disabled={forgotBusy || audience === "TEACHER"} onClick={() => void requestPasswordReset()}>{forgotBusy ? "Envoi…" : "Envoyer le lien"}</button></div></Modal>}
   </div>;
 }
 function TeacherActivation() {
@@ -210,13 +224,42 @@ function PasswordPage() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
-  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader title="Changer le mot de passe" description="Saisissez votre mot de passe actuel puis choisissez un nouveau mot de passe." />
-    <form onSubmit={e => { e.preventDefault(); if (password.length < 8 || password !== confirmation) { setError("Utilisez au moins 8 caractères et confirmez le même mot de passe."); return; } notify("Mot de passe modifié."); router.push(rolePaths[role]); }}>
-      <div className="stack"><Field label="Mot de passe actuel"><input required type="password" value={current} onChange={e => setCurrent(e.target.value)} /></Field>
-        <Field label="Nouveau mot de passe"><input required type="password" value={password} onChange={e => setPassword(e.target.value)} /></Field>
-        <div className="info-box">Robustesse · {password.length >= 12 ? "Élevée" : password.length >= 8 ? "Acceptable" : "À compléter"} · 8 caractères minimum</div>
-        <Field label="Confirmation"><input required type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></Field>
-        {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary"><LockKeyhole size={16} /> Confirmer</button></div>
+  const [busy, setBusy] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  useEffect(() => {
+    if (window.location.hash.includes("type=recovery")) window.setTimeout(() => setRecovery(true), 0);
+    const { data: { subscription } } = getSupabaseClient().auth.onAuthStateChange(event => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  async function savePassword(event: React.FormEvent) {
+    event.preventDefault(); setError("");
+    if (password.length < 8 || password !== confirmation) { setError("Utilisez au moins 8 caractères et confirmez le même mot de passe."); return; }
+    if (!recovery && !current) { setError("Saisissez votre mot de passe actuel."); return; }
+    setBusy(true);
+    try {
+      const client = getSupabaseClient();
+      const { data: { user }, error: userError } = await client.auth.getUser();
+      if (userError || !user?.email) throw new Error("La session a expiré. Recommencez depuis le lien reçu par e-mail.");
+      if (!recovery) {
+        const { error: verifyError } = await client.auth.signInWithPassword({ email: user.email, password: current });
+        if (verifyError) throw new Error("Le mot de passe actuel est incorrect.");
+      }
+      const { error: updateError } = await client.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      notify("Mot de passe mis à jour.");
+      router.push(rolePaths[role]);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Mise à jour du mot de passe impossible."); }
+    finally { setBusy(false); }
+  }
+  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader title="Changer le mot de passe" description={recovery ? "Choisissez un nouveau mot de passe pour votre compte." : "Saisissez votre mot de passe actuel puis choisissez un nouveau mot de passe."} />
+    <form onSubmit={event => void savePassword(event)}>
+      <div className="stack">{!recovery && <Field label="Mot de passe actuel"><input required type="password" autoComplete="current-password" value={current} onChange={event => setCurrent(event.target.value)} /></Field>}
+        <Field label="Nouveau mot de passe"><input required minLength={8} type="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} /></Field>
+        <div className="info-box">8 caractères minimum.</div>
+        <Field label="Confirmation"><input required minLength={8} type="password" autoComplete="new-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} /></Field>
+        {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}><LockKeyhole size={16} /> {busy ? "Mise à jour…" : "Confirmer"}</button></div>
     </form></section></div>;
 }
 function JoinPage({ token }: { token: string }) {

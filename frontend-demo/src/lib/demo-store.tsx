@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { loadInstitutionData, persistDataChanges } from "./supabase/data";
 import type { DemoData, Role } from "./types";
 import { getInstitutionProfile, getSupabaseClient, signInInstitution, signInTeacherById, type InstitutionProfile } from "./supabase/client";
@@ -29,14 +30,46 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const counter = useRef(0);
   useEffect(() => {
     let alive = true;
+    let realtime: RealtimeChannel | null = null;
+    let subscribedUser = "";
+    let remoteRefreshTimer: number | undefined;
     const profileToPerson = (item: InstitutionProfile) => ({
       id: item.id, first: item.first_name, last: item.last_name,
       role: item.role.toUpperCase() as Role, classId: item.class_id ?? undefined,
       active: item.active, code: item.matricule ?? item.id, registered: true,
+      email: item.email ?? undefined, subject: item.subject ?? undefined,
       photo: item.photo_path ? { id: item.photo_path, name: "Photo de profil", type: "image", size: 0, fileKey: item.photo_path } : undefined,
     });
+    const refreshFromRemote = async () => {
+      try {
+        const nextData = await loadInstitutionData();
+        if (!alive) return;
+        current.current = nextData;
+        setData(nextData);
+      } catch (error) {
+        if (alive) setToasts(old => [...old.slice(-3), { id: ++counter.current, tone: "error", message: error instanceof Error ? error.message : "Actualisation des données impossible." }]);
+      }
+    };
+    const watchInstitutionData = (client: ReturnType<typeof getSupabaseClient>, userId: string) => {
+      if (subscribedUser === userId) return;
+      if (realtime) void client.removeChannel(realtime);
+      subscribedUser = userId;
+      const tables = ["profiles", "student_registry", "academic_programs", "academic_classes", "courses", "course_classes", "course_sections", "course_resources", "questions", "question_keys", "course_sessions", "session_classes", "enrollments", "attempts", "attempt_answers", "reading_responses", "assignments", "assignment_submissions", "notifications"];
+      let channel = client.channel(`irgib-data-${userId}`);
+      for (const table of tables) channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, () => {
+        if (remoteRefreshTimer) window.clearTimeout(remoteRefreshTimer);
+        remoteRefreshTimer = window.setTimeout(() => { void refreshFromRemote(); }, 150);
+      });
+      realtime = channel.subscribe();
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible" && subscribedUser) void refreshFromRemote();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
     const syncSession = async (userId: string | null) => {
       if (!userId) {
+        if (realtime) { void getSupabaseClient().removeChannel(realtime); realtime = null; subscribedUser = ""; }
         if (alive) { setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId(""); }
         return;
       }
@@ -51,6 +84,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
         nextData.people.unshift(profileToPerson(institutionProfile));
         current.current = nextData; setData(nextData);
+        watchInstitutionData(getSupabaseClient(), userId);
       } catch {
         if (alive) { setAuthenticated(false); setProfile(null); current.current = emptyData; setData(emptyData); setPersonId(""); }
         await getSupabaseClient().auth.signOut();
@@ -75,7 +109,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     };
     let unsubscribe = () => {};
     void start().then(cleanup => { if (cleanup) unsubscribe = cleanup; else unsubscribe(); });
-    return () => { alive = false; unsubscribe(); };
+    return () => { alive = false; unsubscribe(); window.removeEventListener("focus", refreshWhenVisible); document.removeEventListener("visibilitychange", refreshWhenVisible); if (remoteRefreshTimer) window.clearTimeout(remoteRefreshTimer); if (realtime) void getSupabaseClient().removeChannel(realtime); };
   }, []);
   const dismiss = useCallback((id: number) => setToasts(old => old.filter(t => t.id !== id)), []);
   const notify = useCallback((message: string, tone: ToastTone = "success") => {
@@ -93,7 +127,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setRole(nextRole); setPersonId(institutionProfile.id);
     const nextData = await loadInstitutionData();
     nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
-    nextData.people.unshift({ id: institutionProfile.id, first: institutionProfile.first_name, last: institutionProfile.last_name, role: nextRole, classId: institutionProfile.class_id ?? undefined, active: institutionProfile.active, code: institutionProfile.matricule ?? institutionProfile.id, registered: true });
+    nextData.people.unshift({ id: institutionProfile.id, first: institutionProfile.first_name, last: institutionProfile.last_name, role: nextRole, classId: institutionProfile.class_id ?? undefined, active: institutionProfile.active, code: institutionProfile.matricule ?? institutionProfile.id, email: institutionProfile.email ?? undefined, subject: institutionProfile.subject ?? undefined, registered: true });
     current.current = nextData; setData(nextData);
     return nextRole;
   }, []);

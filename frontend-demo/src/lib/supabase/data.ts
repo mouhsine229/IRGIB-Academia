@@ -12,9 +12,15 @@ const number = (row: Row, key: string, fallback = 0) => {
 };
 const flag = (row: Row, key: string) => row[key] === true;
 const rowsOf = async (table: string) => {
-  const { data, error } = await getSupabaseClient().from(table).select("*");
-  if (error) throw error;
-  return list(data);
+  const client = getSupabaseClient();
+  const result: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await client.from(table).select("*").range(from, from + 999);
+    if (error) throw error;
+    const page = list(data);
+    result.push(...page);
+    if (page.length < 1000) return result;
+  }
 };
 const sessionStatus: Record<string, SessionStatus> = { draft: "Brouillon", scheduled: "Planifiée", open: "Ouverte", closed: "Clôturée", cancelled: "Annulée", archived: "Archivée" };
 const learningStatus: Record<string, Enrollment["status"]> = { not_started: "À commencer", reading: "Lecture en cours", evaluating: "Évaluation en cours", submitted: "Soumis", expired: "Expiré", not_submitted: "Expiré" };

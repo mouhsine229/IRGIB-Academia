@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Archive, Pencil, Plus, Upload } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { classNames, courseName, formatDate, personName, uid, visibleSessions } from "@/lib/demo-repository";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import type { Course, Person } from "@/lib/types";
 import { CourseEditor } from "./course-editor";
 import { CreateEntityButton, DemoForm, LinkShare } from "./demo-forms";
@@ -27,7 +28,7 @@ function CourseRedirect({ href = "/admin/cours" }: { href?: string }) {
 }
 
 export function AdminPages({ parts }: { parts: string[] }) {
-  const { data, mutate } = useDemo();
+  const { data, mutate, notify } = useDemo();
   const [confirm, setConfirm] = useState<{ title: string; action: () => void } | null>(null);
   const [editing, setEditing] = useState<Person | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -96,7 +97,7 @@ export function AdminPages({ parts }: { parts: string[] }) {
         <p>{p.role === "STUDENT" ? classNames(data, [p.classId ?? ""]) : p.subject}</p>
         <div className="form-actions">{p.role !== "TEACHER" && <button className="btn btn-primary" onClick={() => setEditing(p)}><Pencil size={16} /> Modifier</button>}
           <button className="btn btn-outline" onClick={() => setConfirm({ title: p.active ? "Désactiver ce compte ?" : "Réactiver ce compte ?", action: () => mutate(d => { d.people.find(x => x.id === id)!.active = !p.active; }, "État du compte modifié.") })}>{p.active ? "Désactiver" : "Réactiver"}</button>
-          <button className="btn btn-outline" onClick={() => setConfirm({ title: "Réinitialiser le mot de passe ?", action: () => mutate(d => { d.preferences[`reset-${p.id}`] = new Date().toISOString(); }, "Demande de réinitialisation enregistrée.") })}>Réinitialiser le mot de passe</button></div>
+          <button className="btn btn-outline" disabled={!p.email} title={!p.email ? "Aucune adresse de connexion enregistrée." : undefined} onClick={() => setConfirm({ title: "Envoyer un lien de réinitialisation ?", action: async () => { if (!p.email) { notify("Aucune adresse e-mail n’est enregistrée pour ce compte.", "error"); return; } const { error } = await getSupabaseClient().auth.resetPasswordForEmail(p.email, { redirectTo: window.location.origin + "/mot-de-passe" }); if (error) notify(error.message, "error"); else notify("Lien de réinitialisation envoyé à l’adresse institutionnelle."); } })}>Réinitialiser le mot de passe</button></div>
       </section>{dialogs}</>;
   }
   if (area === "etudiants" || area === "enseignants") {

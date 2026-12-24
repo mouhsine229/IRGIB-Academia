@@ -19,6 +19,8 @@ export type InstitutionProfile = {
   matricule: string | null;
   first_name: string;
   last_name: string;
+  email: string | null;
+  subject: string | null;
   class_id: string | null;
   active: boolean;
   photo_path: string | null;
@@ -33,7 +35,7 @@ export function toAuthEmail(identifier: string, user?: User | null) {
 }
 
 export async function getInstitutionProfile(userId: string): Promise<InstitutionProfile> {
-  const { data, error } = await getSupabaseClient().from("profiles").select("id,role,matricule,first_name,last_name,class_id,active,photo_path").eq("id", userId).single();
+  const { data, error } = await getSupabaseClient().from("profiles").select("id,role,matricule,first_name,last_name,email,subject,class_id,active,photo_path").eq("id", userId).single();
   if (error || !data) throw new Error("Votre compte n’a pas de profil institutionnel actif. Contactez l’administration.");
   if (!data.active) throw new Error("Ce compte est désactivé. Contactez l’administration.");
   return data as InstitutionProfile;
