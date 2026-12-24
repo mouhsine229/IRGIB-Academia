@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ClipboardList, ListChecks, Plus, Trash2 } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
@@ -31,6 +31,14 @@ export function CourseEditor({ id }: { id?: string }) {
   const router = useRouter();
   const original = data.courses.find(c => c.id === id);
   const existing = data.sessions.find(s => s.courseId === id);
+  const originalAssignment = data.assignments.find(a => a.courseId === id);
+  const publicationIds = useRef({
+    courseId: id ?? uid("course"),
+    sessionId: existing?.id ?? uid("session"),
+    assignmentId: originalAssignment?.id ?? uid("assignment"),
+  });
+  const publicationLock = useRef(false);
+  const uploadedResource = useRef<{ file: File; resource: Resource } | null>(null);
   const target = data.classes.find(c => existing?.classIds.includes(c.id));
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState(original?.title ?? "");
@@ -71,6 +79,7 @@ export function CourseEditor({ id }: { id?: string }) {
     if (!files[0]) return;
     const issue = fileError(files[0], supportPolicy);
     if (issue) { setError(issue); return; }
+    uploadedResource.current = null;
     setFile(files[0]); setFileUrl(URL.createObjectURL(files[0])); setError("");
   }
   function updateQuestion(patch: Partial<Question>) {
@@ -104,22 +113,27 @@ export function CourseEditor({ id }: { id?: string }) {
     go(step + 1);
   }
   async function publish() {
+    if (publicationLock.current) return;
     for (let s = 0; s < 4; s++) {
       const issue = validate(s);
       if (issue) { setStep(s); setAttempted(true); setError(issue); return; }
     }
     if (!targetGroup || !cycle || !type) return;
+    publicationLock.current = true;
     setBusy(true); setError("");
     let stage: "support" | "course" = "support";
     try {
-      const courseId = id ?? uid("course");
+      const courseId = publicationIds.current.courseId;
       let resource = savedFile;
       if (file) {
-        const key = uid("document");
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        const path = `${courseId}/${key}-${safeName}`;
-        await saveDemoFile("course-materials", path, file);
-        resource = { id: key, fileKey: path, bucket: "course-materials", name: file.name, type: file.type, size: file.size };
+        if (uploadedResource.current?.file !== file) {
+          const key = uid("document");
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+          const path = `${courseId}/${key}-${safeName}`;
+          await saveDemoFile("course-materials", path, file);
+          uploadedResource.current = { file, resource: { id: key, fileKey: path, bucket: "course-materials", name: file.name, type: file.type, size: file.size } };
+        }
+        resource = uploadedResource.current.resource;
       }
       const course: Course = {
         ...(original ?? { semester: "Semestre 1", year: targetGroup.year }),
@@ -131,14 +145,14 @@ export function CourseEditor({ id }: { id?: string }) {
         updated: new Date().toISOString(),
       };
       const session: CourseSession = existing ? { ...existing, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes }
-        : { id: uid("session"), courseId, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes, attempts: 1, status: "Ouverte", token: uid("demo") };
+        : { id: publicationIds.current.sessionId, courseId, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes, attempts: 1, status: "Ouverte", token: publicationIds.current.sessionId };
       stage = "course";
       const saved = await mutate(d => {
         const pos = d.courses.findIndex(c => c.id === courseId);
         if (pos >= 0) d.courses[pos] = course; else d.courses.unshift(course);
         const assignment = d.assignments.find(a => a.courseId === courseId);
         if (assignment) { assignment.teacherId = teacher; assignment.classIds = [targetGroup.id]; }
-        else d.assignments.unshift({ id: uid("assignment"), courseId, teacherId: teacher, classIds: [targetGroup.id], status: "Acceptée", note: "", history: [] });
+        else d.assignments.unshift({ id: publicationIds.current.assignmentId, courseId, teacherId: teacher, classIds: [targetGroup.id], status: "Acceptée", note: "", history: [] });
         if (existing) {
           d.sessions = d.sessions.map(s => s.id === session.id ? session : s);
           if (existing.teacherId !== teacher) addNotice(d, teacher, "Nouveau cours attribué", course.title, "/enseignant/mes-cours/" + courseId, "Sessions");
@@ -153,7 +167,7 @@ export function CourseEditor({ id }: { id?: string }) {
         ? reason instanceof Error ? reason.message : "Impossible de téléverser le support."
         : "L’enregistrement du cours a échoué. Consultez le message de notification pour connaître la cause.");
     }
-    finally { setBusy(false); }
+    finally { publicationLock.current = false; setBusy(false); }
   }
   if (id && !original) return <PageHeader title="Cours introuvable" />;
   return <>
