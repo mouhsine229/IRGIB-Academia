@@ -53,9 +53,7 @@ function LegacyConnectionRedirect() {
   return <div className="login-boot" role="status">Redirection vers la connexion étudiante…</div>;
 }
 function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
-  const { signIn, notify } = useDemo();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { signIn } = useDemo();
   const params = useSearchParams();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -81,12 +79,16 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         if (audience === "TEACHER" && !login.includes("@")) { setError("Utilisez l’adresse e-mail institutionnelle de l’enseignant."); return; }
         setBusy(true); setError("");
         void signIn(login, password, audience).then(role => {
-          notify("Connexion réussie.", "success");
           const session = params.get("session");
           const destination = role === "STUDENT" && session
             ? `/etudiant/session/${encodeURIComponent(session)}`
             : rolePaths[role];
-          if (destination !== pathname) router.replace(destination);
+          // The login page and the dashboard share the same URL for each
+          // space. Replace the current document so the new Supabase session is
+          // read from storage before the protected dashboard is rendered.
+          // This also avoids leaving a transient failed App Router state in
+          // browser history after authentication.
+          window.location.replace(destination);
         }).catch(reason => {
           setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
         }).finally(() => setBusy(false));
