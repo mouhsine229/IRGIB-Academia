@@ -52,6 +52,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Supabase n’a pas pu créer le compte enseignant. Vérifiez la configuration serveur puis réessayez." }, { status: 502 });
     }
     if (!data.user) return NextResponse.json({ error: "Supabase n’a pas renvoyé le compte enseignant créé. Réessayez." }, { status: 502 });
+    const profileLookup = await admin.from("profiles")
+      .select("role,active,matricule")
+      .eq("id", data.user.id)
+      .maybeSingle();
+    let teacherProfile = profileLookup.data;
+    let profileError: unknown = profileLookup.error;
+    if (!profileError && (!teacherProfile || teacherProfile.role !== "teacher")) {
+      const { error: metadataError } = await admin.auth.admin.updateUserById(data.user.id, {
+        app_metadata: { ...data.user.app_metadata, role: "teacher" },
+      });
+      if (metadataError) profileError = metadataError;
+      else {
+        const verified = await admin.from("profiles").select("role,active,matricule")
+          .eq("id", data.user.id).maybeSingle();
+        teacherProfile = verified.data;
+        profileError = verified.error;
+      }
+    }
+    if (profileError || !teacherProfile || teacherProfile.role !== "teacher" || teacherProfile.matricule !== matricule) {
+      if (profileError) logServerRouteError("create-teacher-profile", profileError);
+      const { error: cleanupError } = await admin.auth.admin.deleteUser(data.user.id);
+      if (cleanupError) logServerRouteError("create-teacher-cleanup", cleanupError);
+      return NextResponse.json({ error: "Supabase a créé le compte de connexion, mais le profil enseignant manque. Vérifiez que le SQL supabase/08_teacher_profile_provisioning.sql a bien été exécuté, puis réessayez." }, { status: 503 });
+    }
     return NextResponse.json({ userId: data.user.id, teacherId: matricule }, { status: 201 });
   } catch (error) {
     logServerRouteError("create-teacher", error);
