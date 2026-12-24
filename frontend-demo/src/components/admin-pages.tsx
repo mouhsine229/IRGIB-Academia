@@ -178,11 +178,24 @@ export function Results() {
       Statut: submissionStatus(e, data.courses.find(c => c.id === s.courseId)), Note: e.score === undefined || isExposed(e) ? "—" : `${e.score}/20`, Date: e.submittedAt ? formatDate(e.submittedAt) : "—" };
   });
   const labels = { Cours: "Cours", ...(role === "STUDENT" ? {} : { Étudiant: "Étudiant", Classe: "Classe" }), Statut: "Statut", Note: "Note", Date: "Date" };
+  const studentAction = (row: Row) => {
+    const entry = entries.find(item => item.id === row.id);
+    const session = data.sessions.find(item => item.id === entry?.sessionId);
+    const course = data.courses.find(item => item.id === session?.courseId);
+    if (!entry || !session || !course || ["Soumis", "Expiré"].includes(entry.status)) return <span className="muted">Aucune action</span>;
+    const evaluation = entry.status === "Évaluation en cours";
+    const label = evaluation ? "Reprendre l’exercice" : course.exercise?.type === "EXPOSE"
+      ? entry.status === "Lecture en cours" ? "Continuer le cours" : "Accéder au travail à remettre"
+      : entry.status === "À commencer" ? "Commencer le cours"
+        : entry.status === "Lecture terminée" ? "Faire l’exercice" : "Continuer le cours";
+    return <Link className="btn btn-outline" href={`/etudiant/session/${session.id}${evaluation ? "/evaluation" : ""}`}>{label}</Link>;
+  };
   return <><PageHeader eyebrow="Suivi pédagogique" title={role === "STUDENT" ? "Mes résultats" : "Résultats"} description="Consultez les résultats disponibles dans votre espace." />
     <div className="summary-grid"><div className="summary-card"><small>Notes disponibles</small><strong>{scored.length}</strong></div>
       <div className="summary-card"><small>Moyenne</small><strong>{scored.length ? average.toFixed(1) : "—"} / 20</strong></div>
       <div className="summary-card"><small>Taux de remise</small><strong>{entries.length ? Math.round(entries.filter(e => e.status === "Soumis").length / entries.length * 100) : 0} %</strong></div></div>
-    <DataTable<Row> rows={rows} columns={columns(labels)} filters={["Cours", "Statut"].map(k => ({ label: k, value: r => r[k] }))} filename="resultats.csv" />
+    <DataTable<Row> rows={rows} columns={columns(labels)} filters={["Cours", "Statut"].map(k => ({ label: k, value: r => r[k] }))} filename="resultats.csv"
+      actions={role === "STUDENT" ? studentAction : undefined} />
     {role === "STUDENT" && scored.length > 0 && <section className="panel content-panel">
       <div className="section-kicker">Progression personnelle</div><h2>Mes notes</h2>
       {scored.map(e => {
