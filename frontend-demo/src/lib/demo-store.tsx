@@ -112,8 +112,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           const userId = sessionNow?.user.id ?? null;
           queueMicrotask(() => { if (alive) void syncSession(userId); });
         });
+        // Do not apply the initial session snapshot if a sign-in started while
+        // getSession() was pending. That snapshot can be stale (null) and would
+        // otherwise clear the freshly authenticated dashboard after sign-in.
+        const initialSessionVersion = sessionVersion.current;
         const { data: { session } } = await client.auth.getSession();
-        if (alive) await syncSession(session?.user.id ?? null);
+        if (alive && initialSessionVersion === sessionVersion.current) {
+          await syncSession(session?.user.id ?? null);
+        }
         if (alive) setReady(true);
         return () => subscription.unsubscribe();
       } catch {
@@ -134,6 +140,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => dismiss(id), tone === "error" ? 8000 : 4500);
   }, [dismiss]);
   const signIn = useCallback(async (identifier: string, password: string, audience?: Role) => {
+    // Invalidate any in-flight initial getSession() read before exchanging
+    // credentials, so its stale result cannot overwrite this sign-in.
+    sessionVersion.current += 1;
     signingIn.current = true;
     try {
       const result = audience === "TEACHER" && !identifier.includes("@")
