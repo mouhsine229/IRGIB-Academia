@@ -1,4 +1,4 @@
-const CACHE_NAME = "irgib-academia-static-v1";
+const CACHE_NAME = "irgib-academia-static-v2";
 const STATIC_PREFIX = "/_next/static/";
 
 self.addEventListener("install", event => {

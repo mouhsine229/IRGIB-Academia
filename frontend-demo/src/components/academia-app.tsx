@@ -54,6 +54,7 @@ function LegacyConnectionRedirect() {
 }
 function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
   const { signIn } = useDemo();
+  const path = usePathname();
   const params = useSearchParams();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -83,12 +84,11 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
           const destination = role === "STUDENT" && session
             ? `/etudiant/session/${encodeURIComponent(session)}`
             : rolePaths[role];
-          // The login page and the dashboard share the same URL for each
-          // space. Replace the current document so the new Supabase session is
-          // read from storage before the protected dashboard is rendered.
-          // This also avoids leaving a transient failed App Router state in
-          // browser history after authentication.
-          window.location.replace(destination);
+          // signIn has already placed the profile and role in the shared
+          // context. Keep the current document for the normal same-space
+          // transition so the dashboard renders from that ready state instead
+          // of immediately racing a second Supabase session read on reload.
+          if (destination !== path) window.location.replace(destination);
         }).catch(reason => {
           setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
         }).finally(() => setBusy(false));
