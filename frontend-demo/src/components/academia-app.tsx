@@ -17,7 +17,8 @@ import { Field, Modal, PageHeader } from "./ui";
 
 export function AcademiaApp() {
   const path = usePathname();
-  const { role, ready, authenticated, toasts, dismiss } = useDemo();
+  const { data, role, personId, ready, authenticated, toasts, dismiss } = useDemo();
+  const identityReady = Boolean(personId && data.people.some(person => person.id === personId));
   const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
   const [prefix, ...parts] = segments;
   let content;
@@ -32,16 +33,20 @@ export function AcademiaApp() {
     if (!ready) page = <div className="loading-skeleton" aria-label="Chargement" />;
     else if (requested && !authenticated) page = <Login audience={requested} />;
     else if (requested && requested !== role) page = <Login audience={requested} />;
+    else if (requested && !identityReady) page = <ProfileUnavailable />;
     else if (!prefix) page = <Dashboard />;
     else if (!requested) page = <><PageHeader title="Page introuvable" description="Cette adresse ne correspond à aucun écran." /><Link className="btn btn-primary" href={rolePaths[role]}>Retour à mon espace</Link></>;
     else if (role === "ADMIN") page = parts.length ? <AdminPages parts={parts} /> : <Dashboard />;
     else if (role === "TEACHER") page = <TeacherPages parts={parts} />;
     else page = <StudentPages parts={parts} />;
-    content = requested && (!authenticated || requested !== role) ? page : <AppShell><div key={path} className="page-enter">{page}</div></AppShell>;
+    content = requested && (!authenticated || requested !== role || !identityReady) ? page : <AppShell><div key={path} className="page-enter">{page}</div></AppShell>;
   }
   return <>{content}<div className="toast-stack" aria-live="polite">{toasts.map(t => <div className={`toast toast-${t.tone}`} key={t.id}>
     {t.tone === "success" ? <CheckCircle2 size={19} /> : <AlertCircle size={19} />}<span>{t.message}</span><button aria-label="Fermer le message" onClick={() => dismiss(t.id)}><X size={16} /></button>
   </div>)}</div></>;
+}
+function ProfileUnavailable() {
+  return <main className="login-boot" role="alert"><strong>Profil institutionnel indisponible</strong><p>Votre session est ouverte, mais aucun profil administrateur actif n’a été chargé. Contactez l’administration de votre établissement.</p></main>;
 }
 function LegacyConnectionRedirect() {
   const router = useRouter();
