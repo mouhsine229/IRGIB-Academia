@@ -18,6 +18,13 @@ type DemoContextValue = {
 };
 const Context = createContext<DemoContextValue | null>(null);
 const emptyData: DemoData = { people: [], classes: [], courses: [], assignments: [], sessions: [], enrollments: [], notices: [], preferences: {} };
+const profileToPerson = (item: InstitutionProfile) => ({
+  id: item.id, first: item.first_name, last: item.last_name,
+  role: item.role.toUpperCase() as Role, classId: item.class_id ?? undefined,
+  active: item.active, code: item.matricule ?? item.id, registered: true,
+  email: item.email ?? undefined, subject: item.subject ?? undefined,
+  photo: item.photo_path ? { id: item.photo_path, name: "Photo de profil", type: "image", size: 0, fileKey: item.photo_path } : undefined,
+});
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState(emptyData);
   const current = useRef(data);
@@ -36,13 +43,6 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     let realtime: RealtimeChannel | null = null;
     let subscribedUser = "";
     let remoteRefreshTimer: number | undefined;
-    const profileToPerson = (item: InstitutionProfile) => ({
-      id: item.id, first: item.first_name, last: item.last_name,
-      role: item.role.toUpperCase() as Role, classId: item.class_id ?? undefined,
-      active: item.active, code: item.matricule ?? item.id, registered: true,
-      email: item.email ?? undefined, subject: item.subject ?? undefined,
-      photo: item.photo_path ? { id: item.photo_path, name: "Photo de profil", type: "image", size: 0, fileKey: item.photo_path } : undefined,
-    });
     const refreshFromRemote = async () => {
       try {
         const nextData = await loadInstitutionData();
@@ -88,21 +88,22 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (!alive || version !== sessionVersion.current) return;
-      setProfile(institutionProfile);
-      setAuthenticated(true);
       const nextRole = institutionProfile.role.toUpperCase() as Role;
-      setRole(nextRole); setPersonId(institutionProfile.id);
+      let nextData: DemoData;
       try {
-        const nextData = await loadInstitutionData();
-        if (!alive || version !== sessionVersion.current) return;
-        nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
-        nextData.people.unshift(profileToPerson(institutionProfile));
-        current.current = nextData; setData(nextData);
-        watchInstitutionData(getSupabaseClient(), userId);
+        nextData = await loadInstitutionData();
       } catch (error) {
         if (!alive || version !== sessionVersion.current) return;
+        nextData = structuredClone(emptyData);
         setToasts(old => [...old.slice(-3), { id: ++counter.current, tone: "error", message: error instanceof Error ? `Session ouverte, données indisponibles : ${error.message}` : "Session ouverte, mais les données ne sont pas disponibles." }]);
       }
+      if (!alive || version !== sessionVersion.current) return;
+      nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
+      nextData.people.unshift(profileToPerson(institutionProfile));
+      current.current = nextData; setData(nextData);
+      setProfile(institutionProfile); setRole(nextRole); setPersonId(institutionProfile.id);
+      setAuthenticated(true);
+      watchInstitutionData(getSupabaseClient(), userId);
     };
     const start = async () => {
       try {
@@ -149,13 +150,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         ? await signInTeacherById(identifier, password)
         : await signInInstitution(identifier, password);
       const institutionProfile = result.profile;
-      setProfile(institutionProfile); setAuthenticated(true);
       const nextRole = institutionProfile.role.toUpperCase() as Role;
-      setRole(nextRole); setPersonId(institutionProfile.id);
-      const nextData = await loadInstitutionData();
+      let nextData: DemoData;
+      try {
+        nextData = await loadInstitutionData();
+      } catch (error) {
+        nextData = structuredClone(emptyData);
+        setToasts(old => [...old.slice(-3), { id: ++counter.current, tone: "error", message: error instanceof Error ? `Session ouverte, données indisponibles : ${error.message}` : "Session ouverte, mais les données ne sont pas disponibles." }]);
+      }
       nextData.people = nextData.people.filter(person => person.id !== institutionProfile.id);
-      nextData.people.unshift({ id: institutionProfile.id, first: institutionProfile.first_name, last: institutionProfile.last_name, role: nextRole, classId: institutionProfile.class_id ?? undefined, active: institutionProfile.active, code: institutionProfile.matricule ?? institutionProfile.id, email: institutionProfile.email ?? undefined, subject: institutionProfile.subject ?? undefined, registered: true });
+      nextData.people.unshift(profileToPerson(institutionProfile));
       current.current = nextData; setData(nextData);
+      setProfile(institutionProfile); setRole(nextRole); setPersonId(institutionProfile.id);
+      setAuthenticated(true);
       subscribeRealtime.current(institutionProfile.id);
       return nextRole;
     } finally {

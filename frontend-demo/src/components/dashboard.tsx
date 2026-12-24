@@ -20,7 +20,8 @@ function HeroArt() {
 }
 export function Dashboard() {
   const { data, role, personId } = useDemo();
-  const person = data.people.find(p => p.id === personId)!;
+  const person = data.people.find(p => p.id === personId);
+  if (!person) return <div className="loading-skeleton" role="status" aria-label="Préparation de l’espace" />;
   const sessions = visibleSessions(data, role, personId);
   const sessionIds = new Set(sessions.map(s => s.id));
   const enrollments = data.enrollments.filter(e => sessionIds.has(e.sessionId) && (role !== "STUDENT" || e.studentId === personId));
