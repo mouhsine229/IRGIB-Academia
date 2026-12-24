@@ -18,7 +18,7 @@ import { Field, Modal, PageHeader } from "./ui";
 export function AcademiaApp() {
   const path = usePathname();
   const { data, role, personId, ready, authenticated, toasts, dismiss } = useDemo();
-  const identityReady = Boolean(personId && data.people.some(person => person.id === personId));
+  const identityReady = Boolean(personId && data.people.some(person => person.id === personId && person.role === role));
   const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
   const [prefix, ...parts] = segments;
   let content;
@@ -46,7 +46,7 @@ export function AcademiaApp() {
   </div>)}</div></>;
 }
 function ProfileUnavailable() {
-  return <main className="login-boot" role="alert"><strong>Profil institutionnel indisponible</strong><p>Votre session est ouverte, mais aucun profil administrateur actif n’a été chargé. Contactez l’administration de votre établissement.</p></main>;
+  return <main className="login-boot" role="alert"><strong>Profil institutionnel indisponible</strong><p>Votre session est ouverte, mais votre profil n’a pas pu être chargé. Contactez l’administration de votre établissement.</p></main>;
 }
 function LegacyConnectionRedirect() {
   const router = useRouter();
