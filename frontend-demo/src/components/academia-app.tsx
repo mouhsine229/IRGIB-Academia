@@ -55,6 +55,7 @@ function LegacyConnectionRedirect() {
 function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
   const { signIn, notify } = useDemo();
   const router = useRouter();
+  const pathname = usePathname();
   const params = useSearchParams();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -82,7 +83,10 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         void signIn(login, password, audience).then(role => {
           notify("Connexion réussie.", "success");
           const session = params.get("session");
-          router.push(role === "STUDENT" && session ? `/etudiant/session/${encodeURIComponent(session)}` : rolePaths[role]);
+          const destination = role === "STUDENT" && session
+            ? `/etudiant/session/${encodeURIComponent(session)}`
+            : rolePaths[role];
+          if (destination !== pathname) router.replace(destination);
         }).catch(reason => {
           setError(reason instanceof Error ? reason.message : "Connexion impossible. Réessayez.");
         }).finally(() => setBusy(false));
