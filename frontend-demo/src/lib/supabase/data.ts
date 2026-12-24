@@ -107,7 +107,10 @@ export async function loadInstitutionData(): Promise<DemoData> {
     const statusValue = text(row, "status");
     const courseId = sessions.find(item => item.id === text(row, "session_id"))?.courseId;
     const relatedCourse = courses.find(item => item.id === courseId);
-    const readingFinished = statusValue === "reading" && number(row, "reading_section") >= (relatedCourse?.sections.length ?? Number.POSITIVE_INFINITY);
+    // Document courses have no chapter rows; reading_section starts at 0, so
+    // comparing it with 0 incorrectly marked them complete on every reload.
+    const readingFinished = statusValue === "reading" && (relatedCourse?.sections.length ?? 0) > 0
+      && number(row, "reading_section") >= (relatedCourse?.sections.length ?? 0);
     const assignment = assignments.find(item => sessions.some(s => s.courseId === item.courseId && s.id === text(row, "session_id")));
     const submission = assignment ? submissionsByStudent.get(`${assignment.id}:${text(row, "student_id")}`) : undefined;
     const files = submission ? [{ id: text(submission, "id"), name: text(submission, "original_name"), type: "application/octet-stream", size: 0, fileKey: text(submission, "storage_path"), bucket: "student-submissions" as const }] : [];

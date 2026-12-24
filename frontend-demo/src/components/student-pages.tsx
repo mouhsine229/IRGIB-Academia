@@ -105,6 +105,15 @@ function Reader({ id }: { id: string }) {
               void update(item => { item.status = "Évaluation en cours"; item.section = 1; }).then(saved => { if (saved) router.push("/etudiant/session/" + id + "/evaluation"); });
             } else void update(item => { item.status = "Lecture terminée"; item.section = 1; item.submittedAt = new Date().toISOString(); }, "Lecture terminée.");
           }}>{course.exercise ? "Accéder à l’exercice" : "Marquer la lecture comme terminée"}</button>}
+          {e.status === "Lecture terminée" && course.exercise && <div className="recap-block">
+            <h3>{course.exercise.type === "EXPOSE" ? course.exercise.title : "QCM du cours"}</h3>
+            <p>Votre support est consulté. Vous pouvez maintenant ouvrir l’exercice et répondre aux questions ou remettre votre travail.</p>
+            <button className="btn btn-primary" onClick={() => {
+              void update(item => { item.status = "Évaluation en cours"; item.section = Math.max(1, item.section); }).then(saved => {
+                if (saved) router.push("/etudiant/session/" + id + "/evaluation");
+              });
+            }}>{course.exercise.type === "EXPOSE" ? "Ouvrir le travail à remettre" : "Répondre au QCM"}</button>
+          </div>}
           {e.status === "Évaluation en cours" && <Link className="btn btn-primary" href={"/etudiant/session/" + id + "/evaluation"}>Reprendre l’exercice</Link>}
           {e.submission && <div className="recap-block"><h3>Travail remis</h3><SubmittedFiles entry={e} /></div>}
           {e.status === "Soumis" && !e.submission && <Link className="btn btn-outline" href="/etudiant/resultats">Voir mes résultats</Link>}</>}
