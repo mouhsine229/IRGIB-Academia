@@ -1314,6 +1314,19 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
   }
   .login-layout.login-student .login-inner { width: min(490px, 100%); }
 }
+@media (min-width: 761px) {
+  .login-layout.login-student .login-inner {
+    width: min(490px, 100%);
+    max-width: none;
+    padding: clamp(26px, 3vw, 38px);
+    border: 1px solid rgb(255 255 255 / .92);
+    border-radius: 28px;
+    background: rgb(255 255 255 / .97);
+    box-shadow: 0 28px 76px rgb(4 15 35 / .24), inset 0 1px #fff;
+    backdrop-filter: blur(20px) saturate(145%);
+  }
+  .login-layout.login-student .login-inner > .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; }
+}
 @media (max-width: 760px) {
   .login-layout.login-student .login-form-panel {
     width: auto;
