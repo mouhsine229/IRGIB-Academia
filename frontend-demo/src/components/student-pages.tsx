@@ -92,7 +92,7 @@ function Reader({ id }: { id: string }) {
   if (!session || !course || !enrollment) return <Missing />;
   const e = enrollment;
   const videoResources = course.resources.filter(resource => resource.type.startsWith("video/"));
-  const videosVerified = videoResources.every(resource => verifiedVideos[resource.id] === true);
+  const videosVerified = videoResources.every(resource => verifiedVideos[`${e.id}:${resource.id}`] === true);
   const chapter = Math.min(index ?? e.section, Math.max(0, course.sections.length - 1));
   const section = course.sections[chapter];
   const checks = course.questions.filter(q => q.sectionId === section?.id);
@@ -107,8 +107,8 @@ function Reader({ id }: { id: string }) {
       <div className="identity-line"><TeacherAvatar person={data.people.find(p => p.id === session.teacherId)} /><span>{personName(data, session.teacherId)}</span></div>
       <p className="muted">Durée attribuée · {session.duration} minutes · Clôture · {new Date(session.closes).toLocaleString("fr-FR")}</p>{course.description && <p>{course.description}</p>}
       {e.status === "À commencer" ? <button className="btn btn-primary" onClick={() => { void update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée."); }}>Commencer la lecture</button>
-        : <>{course.resources.map(r => <DocumentViewer key={r.id} resource={r} videoWatchKey={r.type.startsWith("video/") ? e.id : undefined}
-            onVideoVerified={verified => setVerifiedVideos(current => current[r.id] === verified ? current : { ...current, [r.id]: verified })} />)}
+        : <>{course.resources.map(r => { const watchId = `${e.id}:${r.id}`; return <DocumentViewer key={r.id} resource={r} videoWatchKey={r.type.startsWith("video/") ? e.id : undefined}
+            onVideoVerified={verified => setVerifiedVideos(current => current[watchId] === verified ? current : { ...current, [watchId]: verified })} />; })}
           {e.status === "Lecture en cours" && videoResources.length > 0 && <p className="video-gate-note" role="status">
             {videosVerified ? "Toutes les vidéos sont validées. Vous pouvez poursuivre." : "Regardez au moins 90 % de chaque vidéo, à vitesse normale 1×, pour poursuivre."}
           </p>}
