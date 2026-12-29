@@ -32,33 +32,54 @@ export function Dashboard() {
   const activeSessions = sessions.filter(s => s.status === "Ouverte");
 
   if (role === "ADMIN") {
+    const publishedCourses = data.courses.filter(course => course.status === "Publié").length;
+    const students = data.people.filter(person => person.role === "STUDENT");
+    const activeStudents = students.filter(student => student.active).length;
+    const activeTeachers = data.people.filter(person => person.role === "TEACHER" && person.active).length;
+    const finishedEnrollments = data.enrollments.filter(enrollment => enrollment.status === "Soumis" || enrollment.status === "Lecture terminée").length;
+    const inProgressEnrollments = data.enrollments.filter(enrollment => enrollment.status === "Lecture en cours" || enrollment.status === "Évaluation en cours").length;
+    const waitingEnrollments = data.enrollments.filter(enrollment => enrollment.status === "À commencer").length;
+    const completion = data.enrollments.length ? Math.round(finishedEnrollments / data.enrollments.length * 100) : 0;
+    const academicYear = data.classes.find(item => item.year)?.year ?? "Année académique";
     const metrics = [
-      { label: "Cours publiés", value: data.courses.filter(c => c.status === "Publié").length, icon: BookOpen, href: "/admin/cours", tone: "blue" },
-      { label: "Étudiants actifs", value: data.people.filter(p => p.role === "STUDENT" && p.active).length, icon: Users, href: "/admin/etudiants", tone: "gold" },
-      { label: "Enseignants", value: data.people.filter(p => p.role === "TEACHER" && p.active).length, icon: UsersRound, href: "/admin/enseignants", tone: "teal" },
-      { label: "Sessions ouvertes", value: activeSessions.length, icon: CalendarDays, href: "/admin/sessions", tone: "violet" },
+      { label: "Cours publiés", value: publishedCourses, caption: `${data.courses.length} au catalogue`, icon: BookOpen, href: "/admin/cours", tone: "blue" },
+      { label: "Étudiants actifs", value: activeStudents, caption: `${students.length} inscrits`, icon: Users, href: "/admin/etudiants", tone: "gold" },
+      { label: "Enseignants", value: activeTeachers, caption: "profils actifs", icon: UsersRound, href: "/admin/enseignants", tone: "teal" },
+      { label: "Sessions ouvertes", value: activeSessions.length, caption: `${sessions.length} au total`, icon: CalendarDays, href: "/admin/sessions", tone: "violet" },
     ];
     return <>
-      <PageHeader eyebrow="Administration académique" title="Centre de pilotage" description="Une vue d’ensemble sur les cours, les personnes et l’activité pédagogique." />
       <section className="welcome-banner admin-hero">
-        <HeroArt /><div className="welcome-content"><div className="hero-kicker"><span /> IRGIB AFRICA · 2026–2027</div><h2>Bonjour, {person.first}</h2><p>Les repères essentiels de votre établissement sont réunis ici.</p></div>
-        <Link href="/admin/cours/nouveau" className="hero-action"><Plus size={17} /> Créer un cours</Link>
+        <HeroArt /><div className="welcome-content"><div className="hero-kicker"><span /> PILOTAGE INSTITUTIONNEL <i>{academicYear}</i></div><h2>Bonjour, {person.first}.</h2><p>Votre établissement, son activité et les priorités pédagogiques en un regard.</p>
+          <div className="admin-hero-signals"><span><i className="signal-live" /> {activeSessions.length} session{activeSessions.length === 1 ? "" : "s"} ouverte{activeSessions.length === 1 ? "" : "s"}</span><span>{activeStudents} étudiant{activeStudents === 1 ? "" : "s"} actif{activeStudents === 1 ? "" : "s"}</span></div>
+        </div>
+        <Link href="/admin/cours/nouveau" className="hero-action"><Plus size={17} /> Créer un cours <ArrowRight size={15} /></Link>
       </section>
-      <section className="stat-grid admin-metrics" aria-label="Indicateurs de l’établissement">{metrics.map(({ label, value, icon: Icon, href, tone }) => <Link href={href} className="stat-card" key={label}>
-        <span className={`stat-icon ${tone}`}><Icon size={21} strokeWidth={1.8} /></span><span className="stat-value">{value}</span><span className="stat-label">{label}</span><ArrowRight className="stat-arrow" size={16} />
+      <section className="admin-section-heading"><div><div className="section-kicker">En un regard</div><h2>Repères de l’établissement</h2></div><span>Données institutionnelles actualisées</span></section>
+      <section className="stat-grid admin-metrics" aria-label="Indicateurs de l’établissement">{metrics.map(({ label, value, caption, icon: Icon, href, tone }) => <Link href={href} className={`stat-card admin-metric-card ${tone}`} key={label}>
+        <span className={`stat-icon ${tone}`}><Icon size={21} strokeWidth={1.8} /></span><span className="stat-value">{value}</span><span className="stat-label">{label}</span><small className="admin-metric-caption">{caption}</small><ArrowRight className="stat-arrow" size={16} />
       </Link>)}</section>
-      <div className="admin-dashboard-grid">
-        <section className="panel admin-actions-panel"><div className="panel-heading"><div><div className="section-kicker">Raccourcis</div><h2>Actions institutionnelles</h2></div><GraduationCap size={21} /></div>
-          <div className="admin-action-list"><Link href="/admin/cours/nouveau"><span className="action-icon"><BookOpen size={18} /></span><span><strong>Publier un cours</strong><small>Attribuer l’enseignant et les étudiants</small></span><ArrowRight size={17} /></Link>
-            <Link href="/admin/enseignants"><span className="action-icon"><UsersRound size={18} /></span><span><strong>Gérer les enseignants</strong><small>Comptes et identifiants institutionnels</small></span><ArrowRight size={17} /></Link>
-            <Link href="/admin/etudiants"><span className="action-icon"><Users size={18} /></span><span><strong>Consulter les étudiants</strong><small>Matricules et inscriptions</small></span><ArrowRight size={17} /></Link></div>
+      <div className="admin-dashboard-grid admin-insight-grid">
+        <section className="panel admin-overview-panel"><div className="panel-heading"><div><div className="section-kicker">Parcours étudiants</div><h2>Avancement pédagogique</h2></div><Link className="text-link" href="/admin/resultats">Voir les résultats <ArrowRight size={15} /></Link></div>
+          {data.enrollments.length ? <div className="admin-overview-content"><div className="admin-completion-ring" role="img" aria-label={`${completion} % des inscriptions sont terminées`} style={{ background: `conic-gradient(var(--action) ${completion}%, var(--line) 0)` }}><div><strong>{completion}%</strong><span>terminés</span></div></div>
+            <div className="admin-overview-stats"><div><span className="admin-status-dot finished" /><span><strong>{finishedEnrollments}</strong><small>Parcours terminés</small></span></div><div><span className="admin-status-dot underway" /><span><strong>{inProgressEnrollments}</strong><small>En cours</small></span></div><div><span className="admin-status-dot waiting" /><span><strong>{waitingEnrollments}</strong><small>À commencer</small></span></div></div>
+            <div className="admin-overview-foot"><span>{data.enrollments.length} inscription{data.enrollments.length === 1 ? "" : "s"} suivie{data.enrollments.length === 1 ? "" : "s"}</span><span>{finishedEnrollments} terminée{finishedEnrollments === 1 ? "" : "s"}</span></div>
+          </div> : <div className="admin-overview-empty"><span className="admin-empty-mark"><GraduationCap size={23} /></span><div><strong>Le suivi pédagogique se met en place</strong><p>Les inscriptions et la progression apparaîtront ici après la publication d’un cours.</p></div><Link className="btn btn-outline" href="/admin/cours/nouveau">Publier un cours <ArrowRight size={15} /></Link></div>}
         </section>
         <section className="panel activity-panel admin-activity-panel"><div className="panel-heading"><div><div className="section-kicker">Informations</div><h2>Activité récente</h2></div><Link className="text-link" href="/admin/notifications">Tout voir <ArrowRight size={15} /></Link></div>
           <div className="activity-list">{notices.length ? notices.map(n => <Link href={n.href} className="activity-item" key={n.id}><span className="activity-icon"><Bell size={17} /></span><span><strong>{n.title}</strong><small>{n.body}</small><time>{formatDate(n.date)}</time></span></Link>) : <p className="muted">Aucune activité récente.</p>}</div>
         </section>
       </div>
-      <section className="panel recent-panel"><div className="panel-heading"><div><div className="section-kicker">Calendrier pédagogique</div><h2>Sessions récentes</h2></div><Link className="text-link" href="/admin/sessions">Toutes les sessions <ArrowRight size={15} /></Link></div>
-        {sessions.length ? <div className="table-scroll"><table><thead><tr><th>Cours</th><th>Classe</th><th>Responsable</th><th>Statut</th><th /></tr></thead><tbody>{sessions.slice(0, 5).map(s => <tr key={s.id}><td><strong>{courseName(data, s.courseId)}</strong></td><td>{classNames(data, s.classIds)}</td><td>{personName(data, s.teacherId)}</td><td><Badge>{s.status}</Badge></td><td><Link className="row-link" aria-label={`Ouvrir ${courseName(data, s.courseId)}`} href={`/admin/sessions/${s.id}`}><ArrowRight size={17} /></Link></td></tr>)}</tbody></table></div> : <div className="admin-empty"><CalendarDays size={21} /><strong>Aucune session récente</strong><span>Les sessions apparaîtront ici après publication de cours.</span></div>}
+      <section className="panel recent-panel admin-sessions-panel"><div className="panel-heading"><div><div className="section-kicker">Calendrier pédagogique</div><h2>Sessions récentes</h2></div><Link className="text-link" href="/admin/sessions">Toutes les sessions <ArrowRight size={15} /></Link></div>
+        {sessions.length ? <div className="admin-session-list">{sessions.slice(0, 5).map(session => {
+          const course = data.courses.find(item => item.id === session.courseId);
+          const participants = data.enrollments.filter(enrollment => enrollment.sessionId === session.id);
+          const finished = participants.filter(enrollment => enrollment.status === "Soumis" || enrollment.status === "Lecture terminée").length;
+          const percent = participants.length ? Math.round(finished / participants.length * 100) : 0;
+          return <Link className="admin-session-card" href={`/admin/sessions/${session.id}`} key={session.id}>
+            <span className="admin-session-icon"><BookOpen size={19} /></span><span className="admin-session-main"><strong>{courseName(data, session.courseId)}</strong><small>{course?.program ?? course?.subject ?? "Cours institutionnel"} · {classNames(data, session.classIds)}</small><small className="admin-session-teacher">Responsable · {personName(data, session.teacherId)}</small></span>
+            <span className="admin-session-progress"><span><i style={{ width: `${percent}%` }} /></span><small>{participants.length ? `${finished}/${participants.length} terminés` : "En attente d’inscriptions"}</small></span><Badge>{session.status}</Badge><ArrowRight className="admin-session-arrow" size={17} />
+          </Link>;
+        })}</div> : <div className="admin-empty"><CalendarDays size={21} /><strong>Aucune session récente</strong><span>Les sessions apparaîtront ici après publication de cours.</span><Link className="btn btn-outline" href="/admin/cours/nouveau">Créer un cours <ArrowRight size={15} /></Link></div>}
       </section>
     </>;
   }

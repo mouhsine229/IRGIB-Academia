@@ -21,11 +21,22 @@ export function AcademiaApp() {
   const identityReady = Boolean(personId && data.people.some(person => person.id === personId && person.role === role));
   const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
   const [prefix, ...parts] = segments;
-  const [launching, setLaunching] = useState(true);
+  const [launching, setLaunching] = useState(false);
   useEffect(() => {
+    const launchKey = "irgib-academia-launch-complete";
+    try {
+      if (window.sessionStorage.getItem(launchKey) === "1") return;
+    } catch { /* Storage may be unavailable; the first visit still gets its intro. */ }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => setLaunching(false), reduced ? 80 : 1450);
-    return () => window.clearTimeout(timer);
+    let finishTimer: number | undefined;
+    const startTimer = window.setTimeout(() => {
+      setLaunching(true);
+      finishTimer = window.setTimeout(() => {
+        setLaunching(false);
+        try { window.sessionStorage.setItem(launchKey, "1"); } catch { /* The intro still completes for this mount. */ }
+      }, reduced ? 80 : 1450);
+    }, 0);
+    return () => { window.clearTimeout(startTimer); if (finishTimer !== undefined) window.clearTimeout(finishTimer); };
   }, []);
   let content;
   if (!prefix) content = <Welcome />;

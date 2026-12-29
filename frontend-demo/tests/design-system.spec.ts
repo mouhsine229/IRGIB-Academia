@@ -36,6 +36,17 @@ test.describe("Identité, accès et adaptation", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
+  test("l’écran de lancement ne réapparaît pas après la première entrée", async ({ page }) => {
+    await page.goto("/admin");
+    const launch = page.getByRole("status", { name: "Chargement d’IRGIB Academia" });
+    await expect(launch).toBeVisible();
+    await expect(launch).toBeHidden({ timeout: 3_000 });
+
+    await page.goto("/admin/cours");
+    await expect(launch).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Espace administration" })).toBeVisible();
+  });
+
   test("le contrôle de mot de passe et la boîte d’aide restent utilisables", async ({ page }) => {
     await page.goto("/admin");
     const password = page.locator('.password-input input[type="password"]');
