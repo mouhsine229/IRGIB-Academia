@@ -1424,3 +1424,40 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 @media (prefers-reduced-motion: reduce) {
   .login-layout.login-admin .login-inner { animation: none; }
 }
+
+/* Contrastes du thème sombre : ces règles restent après les finitions par espace afin qu'une surface claire ne reçoive jamais un texte clair. */
+[data-theme="dark"] .login-layout.login-admin .login-inner {
+  border-color: #344862;
+  background: #142339;
+  box-shadow: 0 22px 64px rgb(0 0 0 / .34), inset 0 1px rgb(255 255 255 / .035);
+}
+[data-theme="dark"] .login-layout.login-admin .login-inner h2 { color: #f2f6fc; }
+[data-theme="dark"] .login-layout.login-admin .login-inner > p,
+[data-theme="dark"] .login-layout.login-admin .login-options label { color: #b8c7da; }
+[data-theme="dark"] .login-layout.login-admin .login-inner .field > span:first-child { color: #dce6f3; }
+[data-theme="dark"] .login-layout.login-admin .admin-login-brand { border-bottom-color: #344862; }
+
+/* Textes qui utilisent encore la couleur marine statique dans des surfaces déjà assombries. */
+[data-theme="dark"] .stat-value,
+[data-theme="dark"] .quick-actions span:first-child,
+[data-theme="dark"] .empty-state strong,
+[data-theme="dark"] .summary-card strong,
+[data-theme="dark"] .wizard-steps .current,
+[data-theme="dark"] .program-list button,
+[data-theme="dark"] .exercise-cards button,
+[data-theme="dark"] .question-editor aside button:not(.btn),
+[data-theme="dark"] .question-block legend { color: #edf4fd; }
+[data-theme="dark"] .program-list button,
+[data-theme="dark"] .exercise-cards button,
+[data-theme="dark"] .question-editor aside button:not(.btn) {
+  background: #142339;
+  border-color: #30445f;
+}
+[data-theme="dark"] .program-list button:hover,
+[data-theme="dark"] .program-list .chosen,
+[data-theme="dark"] .exercise-cards .chosen,
+[data-theme="dark"] .question-editor aside button.selected {
+  background: #1a3554;
+  border-color: #5c9be8;
+  color: #eff6ff;
+}
