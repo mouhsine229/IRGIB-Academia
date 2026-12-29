@@ -8,7 +8,7 @@ import { useDemo } from "@/lib/demo-store";
 import { rolePaths } from "@/lib/types";
 import { classNames } from "@/lib/demo-repository";
 import { getSupabaseClient } from "@/lib/supabase/client";
-import { AppShell, BrandLogo } from "./app-shell";
+import { AppShell, BrandLogo, ThemeToggle } from "./app-shell";
 import { AdminPages } from "./admin-pages";
 import { Dashboard } from "./dashboard";
 import { TeacherPages } from "./teacher-pages";
@@ -21,6 +21,12 @@ export function AcademiaApp() {
   const identityReady = Boolean(personId && data.people.some(person => person.id === personId && person.role === role));
   const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
   const [prefix, ...parts] = segments;
+  const [launching, setLaunching] = useState(true);
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setLaunching(false), reduced ? 80 : 1450);
+    return () => window.clearTimeout(timer);
+  }, []);
   let content;
   if (!prefix) content = <Welcome />;
   else if (prefix === "connexion") content = <LegacyConnectionRedirect />;
@@ -41,7 +47,10 @@ export function AcademiaApp() {
     else page = <StudentPages parts={parts} />;
     content = requested && (!authenticated || requested !== role || !identityReady) ? page : <AppShell><div key={path} className="page-enter">{page}</div></AppShell>;
   }
-  return <>{content}<div className="toast-stack" aria-live="polite">{toasts.map(t => <div className={`toast toast-${t.tone}`} key={t.id}>
+  return <>{content}{launching && <div className="launch-screen" role="status" aria-live="polite" aria-label="Chargement d’IRGIB Academia">
+    <div className="launch-orbit launch-orbit-one" /><div className="launch-orbit launch-orbit-two" />
+    <div className="launch-content"><BrandLogo compact /><span className="launch-rule" /><strong>IRGIB <span>ACADEMIA</span></strong><small>Le savoir organisé. L’excellence partagée.</small></div>
+  </div>}<div className="toast-stack" aria-live="polite">{toasts.map(t => <div className={`toast toast-${t.tone}`} key={t.id}>
     {t.tone === "success" ? <CheckCircle2 size={19} /> : <AlertCircle size={19} />}<span>{t.message}</span><button aria-label="Fermer le message" onClick={() => dismiss(t.id)}><X size={16} /></button>
   </div>)}</div></>;
 }
@@ -74,7 +83,7 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
       : audience === "STUDENT"
         ? { className: "login-student", eyebrow: "Espace étudiant", title: "Espace étudiant", description: "Accédez à vos cours, vos travaux et vos résultats.", field: "Adresse e-mail ou matricule", placeholder: "Votre adresse e-mail ou matricule", firstConnection: true }
         : { className: "login-generic", eyebrow: "Bienvenue", title: "Connexion", description: "Accédez à votre espace institutionnel.", field: "Adresse e-mail ou matricule", placeholder: "Votre identifiant", firstConnection: true };
-  return <div className={`login-layout ${copy.className}`}>
+  return <div className={`login-layout ${copy.className}`}><ThemeToggle floating />
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
       <h1>{audience === "ADMIN" ? "Administration" : audience === "TEACHER" ? "Enseignement" : "IRGIB Academia"}</h1>
       <p>{audience === "ADMIN" ? <>Une vision claire<br />pour toute l’institution.</> : audience === "TEACHER" ? <>Vos cours.<br />Vos étudiants. Votre suivi.</> : <>Le savoir organisé.<br />L’excellence partagée.</>}</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
@@ -102,7 +111,7 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         <Field label="Mot de passe"><span className="password-input"><input required type={visible ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Masquer" : "Afficher"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></Field>
         <div className="login-options"><label><input type="checkbox" /> Se souvenir de moi</label><button type="button" className="text-link" onClick={() => setForgot(true)}>Mot de passe oublié ?</button></div>
         {error && <p className="field-error" role="alert">{error}</p>}
-        <button className="btn btn-primary" disabled={busy}>{busy ? "Ouverture…" : "Se connecter"} <ArrowRight size={16} /></button>
+        <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Ouverture…" : "Se connecter"} <ArrowRight size={16} /></button>
       </form>
       {copy.firstConnection && <Link className="text-link" href={audience === "TEACHER" ? "/enseignant/activation" : `/?session=${encodeURIComponent(params.get("session") ?? "")}`}>{audience === "TEACHER" ? "Première connexion avec mon identifiant enseignant" : "Première connexion avec mon matricule"} <ArrowRight size={15} /></Link>}
     </div></section>
@@ -139,7 +148,7 @@ function TeacherActivation() {
       setError(reason instanceof Error ? reason.message : "Activation temporairement indisponible.");
     } finally { setBusy(false); }
   }
-  return <div className="login-layout login-teacher">
+  return <div className="login-layout login-teacher"><ThemeToggle floating />
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Espace pédagogique</div>
       <h1>Première connexion</h1><p>Activez votre accès enseignant avec l’identifiant reçu de l’administration.</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
     <section className="login-form-panel"><div className="login-inner"><div className="eyebrow">Activation du compte enseignant</div><h2>Définir mon mot de passe</h2><p>L’identifiant a été créé lors de votre ajout par l’administration.</p>
@@ -148,7 +157,7 @@ function TeacherActivation() {
         <Field label="Nouveau mot de passe"><input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} /></Field>
         <Field label="Confirmer le mot de passe"><input required type="password" maxLength={128} autoComplete="new-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} /></Field>
         {error && <p className="field-error" role="alert">{error}</p>}
-        <button className="btn btn-primary" disabled={busy}>{busy ? "Activation…" : "Activer mon compte"} <ArrowRight size={16} /></button>
+        <button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Activation…" : "Activer mon compte"} <ArrowRight size={16} /></button>
       </form>
       <Link className="text-link" href="/enseignant">Retour à la connexion enseignant</Link>
     </div></section>
@@ -195,7 +204,7 @@ function Welcome() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Activation temporairement indisponible."); }
     finally { setBusy(false); }
   }
-  return <div className="login-layout welcome-layout">
+  return <div className="login-layout welcome-layout"><ThemeToggle floating />
     <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content">
       <div className="hero-kicker"><span /> Plateforme institutionnelle</div><h1>IRGIB Academia</h1><p>Le savoir organisé.<br />L’excellence partagée.</p>
     </div><small>IRGIB AFRICA · NOVATECH</small></section>
@@ -204,11 +213,11 @@ function Welcome() {
       {done ? <div className="registration-success" role="status"><CheckCircle2 size={42} /> Ouverture de votre espace…</div> : !person ?
         <><p>Renseignez votre matricule pour activer votre accès étudiant.</p>
           <form onSubmit={verify}><Field label="Numéro matricule"><input required value={code} onChange={e => setCode(e.target.value)} placeholder="Votre numéro matricule" /></Field>
-            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy ? "Vérification…" : "Vérifier mon matricule"} <ArrowRight size={16} /></button></form>
+            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Vérification…" : "Vérifier mon matricule"} <ArrowRight size={16} /></button></form>
         </> : <><div className="registration-success"><CheckCircle2 size={24} /> Matricule confirmé{verifiedName ? ` · ${verifiedName}` : ""}</div>
           <form onSubmit={register}><Field label="Nouveau mot de passe"><input required type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} /></Field>
             <Field label="Confirmer le mot de passe"><input required type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} /></Field>
-            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}>{busy ? "Activation…" : "Terminer l’inscription"} <ArrowRight size={16} /></button>
+            {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Activation…" : "Terminer l’inscription"} <ArrowRight size={16} /></button>
             <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { setPersonId(""); setVerifiedName(""); setError(""); }}>Modifier le matricule</button></form></>}
       <div className="demo-access"><div className="section-kicker">Déjà inscrit</div><Link className="btn btn-outline" href={`/etudiant${params.get("session") ? `?session=${encodeURIComponent(params.get("session")!)}` : ""}`}>Me connecter <ArrowRight size={16} /></Link></div>
     </div></section>
@@ -240,13 +249,13 @@ function PasswordPage() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Mise à jour du mot de passe impossible."); }
     finally { setBusy(false); }
   }
-  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader title="Changer le mot de passe" description="Saisissez votre mot de passe actuel puis choisissez un nouveau mot de passe." />
+  return <div className="standalone-page"><BrandLogo variant="light" /><section className="panel editor-panel"><PageHeader title="Changer le mot de passe" description="Saisissez votre mot de passe actuel puis choisissez un nouveau mot de passe." />
     <form onSubmit={event => void savePassword(event)}>
       <div className="stack"><Field label="Mot de passe actuel"><input required type="password" autoComplete="current-password" value={current} onChange={event => setCurrent(event.target.value)} /></Field>
         <Field label="Nouveau mot de passe"><input required minLength={8} type="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} /></Field>
         <div className="info-box">8 caractères minimum.</div>
         <Field label="Confirmation"><input required minLength={8} type="password" autoComplete="new-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} /></Field>
-        {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy}><LockKeyhole size={16} /> {busy ? "Mise à jour…" : "Confirmer"}</button></div>
+        {error && <p className="field-error" role="alert">{error}</p>}<button className="btn btn-primary" disabled={busy} aria-busy={busy}><LockKeyhole size={16} /> {busy ? "Mise à jour…" : "Confirmer"}</button></div>
     </form></section></div>;
 }
 function JoinPage({ token }: { token: string }) {
@@ -255,7 +264,7 @@ function JoinPage({ token }: { token: string }) {
   const session = data.sessions.find(s => s.token === token && !["Annulée", "Archivée"].includes(s.status));
   const course = data.courses.find(c => c.id === session?.courseId);
   const enrolled = session && role === "STUDENT" && data.enrollments.some(e => e.sessionId === session.id && e.studentId === personId);
-  return <div className="standalone-page"><BrandLogo /><section className="panel editor-panel"><PageHeader eyebrow="Accès au cours" title={course?.title ?? "Lien indisponible"} description={session ? "Présentation de la session pédagogique." : "Ce lien est invalide ou la session n’est plus disponible."} />
+  return <div className="standalone-page"><BrandLogo variant="light" /><section className="panel editor-panel"><PageHeader eyebrow="Accès au cours" title={course?.title ?? "Lien indisponible"} description={session ? "Présentation de la session pédagogique." : "Ce lien est invalide ou la session n’est plus disponible."} />
     {session && <><p>Enseignant · {data.people.find(p => p.id === session.teacherId)?.first} {data.people.find(p => p.id === session.teacherId)?.last}</p>
       <p>Classes · {classNames(data, session.classIds)}</p>
       <p>Durée · {session.duration} minutes</p><p>Ouverture · {session.opens.replace("T", " à ")} · Clôture · {session.closes.replace("T", " à ")}</p>

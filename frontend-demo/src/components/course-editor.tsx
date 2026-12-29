@@ -159,7 +159,7 @@ export function CourseEditor({ id }: { id?: string }) {
           d.enrollments = d.enrollments.filter(e => e.sessionId !== session.id || d.people.some(p => p.id === e.studentId && p.classId === targetGroup.id));
           d.people.filter(p => p.role === "STUDENT" && p.registered !== false && p.classId === targetGroup.id).forEach(p => enrollExistingCourses(d, p.id));
         } else publishSession(d, session);
-      }, id ? "Cours modifié." : "Cours publié.");
+      }, id ? "Cours modifié." : "Cours publié.", { optimistic: true });
       if (!saved) throw new Error("Le cours n’a pas pu être enregistré dans la base.");
       setSuccess(session);
     } catch (reason) {
@@ -258,7 +258,7 @@ export function CourseEditor({ id }: { id?: string }) {
         {step > 0 ? <button className="btn btn-outline" onClick={() => go(step - 1)}><ArrowLeft size={16} /> Précédent</button>
           : <button className="btn btn-outline" onClick={() => router.push("/admin/cours")}>Retour aux cours</button>}
         {step < 4 ? <button className="btn btn-primary" onClick={next}>Continuer <ArrowRight size={16} /></button>
-          : <button className="btn btn-primary" disabled={busy} onClick={() => void publish()}>{busy ? "Enregistrement…" : "Publier le cours"} <Check size={16} /></button>}
+          : <button className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => void publish()}>{busy ? "Enregistrement…" : "Publier le cours"} <Check size={16} /></button>}
       </div>
     </section>
     {programOpen && <Modal title="Choisir une filière" description="Sélectionnez la filière destinataire du cours." onClose={() => setProgramOpen(false)}>

@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\frontend-validation-v13\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\frontend-validation-v13\\playwright.config.ts",
-    "rootDir": "C:/Users/ADMIN/Documents/Codex/2026-12-22/tu-disposes-maintenant-du-cahier-directeur/work/frontend-validation-v13/tests",
+    "configFile": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\playwright.config.ts",
+    "rootDir": "C:/Users/ADMIN/Documents/Codex/2026-12-22/tu-disposes-maintenant-du-cahier-directeur/work/github-publish/frontend-demo/tests",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -17,20 +17,20 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 1
+      "actualWorkers": 3
     },
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/ADMIN/Documents/Codex/2026-12-22/tu-disposes-maintenant-du-cahier-directeur/work/frontend-validation-v13/test-results",
+        "outputDir": "C:/Users/ADMIN/Documents/Codex/2026-12-22/tu-disposes-maintenant-du-cahier-directeur/work/github-publish/frontend-demo/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 3
         },
         "id": "",
         "name": "",
-        "testDir": "C:/Users/ADMIN/Documents/Codex/2026-12-22/tu-disposes-maintenant-du-cahier-directeur/work/frontend-validation-v13/tests",
+        "testDir": "C:/Users/ADMIN/Documents/Codex/2026-12-22/tu-disposes-maintenant-du-cahier-directeur/work/github-publish/frontend-demo/tests",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\frontend-validation-v13\\test-results",
+        "outputDir": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 3
         },
         "name": "",
-        "testDir": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\frontend-validation-v13\\tests",
-        "snapshotDir": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\frontend-validation-v13\\tests",
+        "testDir": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests",
+        "snapshotDir": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 60000,
@@ -97,224 +97,1291 @@
   },
   "suites": [
     {
+      "title": "design-system.spec.ts",
+      "file": "design-system.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Identité, accès et adaptation",
+          "file": "design-system.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "les quatre points d’entrée gardent leur identité de rôle",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1449,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.554Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb9959aea8a42eda7d1c-578e68b98dc6111d5d12",
+              "file": "design-system.spec.ts",
+              "line": 4,
+              "column": 3
+            },
+            {
+              "title": "le thème clair et sombre bascule et persiste sur le navigateur",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3626,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:08.421Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb9959aea8a42eda7d1c-ad9536da8768ef13e10e",
+              "file": "design-system.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "le contrôle de mot de passe et la boîte d’aide restent utilisables",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:12.050Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb9959aea8a42eda7d1c-6457f566bf781435c02b",
+              "file": "design-system.spec.ts",
+              "line": 39,
+              "column": 3
+            },
+            {
+              "title": "les connexions restent sans débordement aux largeurs courantes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2527,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:14.268Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb9959aea8a42eda7d1c-ad78ebbdd5429986ef0e",
+              "file": "design-system.spec.ts",
+              "line": 54,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Préférence de mouvement",
+          "file": "design-system.spec.ts",
+          "line": 65,
+          "column": 6,
+          "specs": [
+            {
+              "title": "les animations de lancement et de connexion sont coupées",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 401,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:16.800Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "cb9959aea8a42eda7d1c-d3adca28502794169879",
+              "file": "design-system.spec.ts",
+              "line": 68,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
       "title": "frontend.spec.ts",
       "file": "frontend.spec.ts",
       "column": 0,
       "line": 0,
-      "specs": [
+      "specs": [],
+      "suites": [
         {
-          "title": "assistant et dialogues adaptés aux cinq largeurs",
-          "ok": true,
-          "tags": [],
-          "tests": [
+          "title": "Scénarios historiques remplacés par les parcours connectés actuels",
+          "file": "frontend.spec.ts",
+          "line": 11,
+          "column": 15,
+          "specs": [
             {
-              "timeout": 180000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "assistant et dialogues adaptés aux cinq largeurs",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 3163,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-22T18:15:17.281Z",
-                  "annotations": [],
-                  "attachments": []
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 11,
+                        "column": 15
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 12,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.184Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 11,
+                            "column": 15
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 12,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
                 }
               ],
-              "status": "expected"
-            }
-          ],
-          "id": "60aee255112e33b2be9f-46f9595d592cb7c997ff",
-          "file": "frontend.spec.ts",
-          "line": 4,
-          "column": 1
-        },
-        {
-          "title": "navigation des espaces et redirections historiques",
-          "ok": true,
-          "tags": [],
-          "tests": [
+              "id": "60aee255112e33b2be9f-303bc84f7c8c0eb29271",
+              "file": "frontend.spec.ts",
+              "line": 16,
+              "column": 1
+            },
             {
-              "timeout": 180000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "navigation des espaces et redirections historiques",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 4133,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-22T18:15:21.006Z",
-                  "annotations": [],
-                  "attachments": []
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 11,
+                        "column": 15
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 12,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.184Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 11,
+                            "column": 15
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 12,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
                 }
               ],
-              "status": "expected"
-            }
-          ],
-          "id": "60aee255112e33b2be9f-d3dfe0f26b4813ecdbf7",
-          "file": "frontend.spec.ts",
-          "line": 119,
-          "column": 1
-        },
-        {
-          "title": "publication et remise d’un QCM avec barème",
-          "ok": true,
-          "tags": [],
-          "tests": [
+              "id": "60aee255112e33b2be9f-6c0326624e7f8e41656a",
+              "file": "frontend.spec.ts",
+              "line": 129,
+              "column": 1
+            },
             {
-              "timeout": 180000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "publication et remise d’un QCM avec barème",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 12462,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-22T18:15:25.149Z",
-                  "annotations": [],
-                  "attachments": []
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 11,
+                        "column": 15
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 12,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.184Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 11,
+                            "column": 15
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 12,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
                 }
               ],
-              "status": "expected"
-            }
-          ],
-          "id": "60aee255112e33b2be9f-088fc3c5b52566f15db5",
-          "file": "frontend.spec.ts",
-          "line": 141,
-          "column": 1
-        },
-        {
-          "title": "exposé remis et pièces consultables par enseignant et administration",
-          "ok": true,
-          "tags": [],
-          "tests": [
+              "id": "60aee255112e33b2be9f-0d9fe84e551084aa197b",
+              "file": "frontend.spec.ts",
+              "line": 151,
+              "column": 1
+            },
             {
-              "timeout": 180000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "exposé remis et pièces consultables par enseignant et administration",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 13938,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-22T18:15:37.624Z",
-                  "annotations": [],
-                  "attachments": []
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 11,
+                        "column": 15
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 12,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 11,
+                            "column": 15
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 12,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
                 }
               ],
-              "status": "expected"
-            }
-          ],
-          "id": "60aee255112e33b2be9f-88e5d9084bf208be31bc",
-          "file": "frontend.spec.ts",
-          "line": 176,
-          "column": 1
-        },
-        {
-          "title": "inscription tardive et notification du cours attribué",
-          "ok": true,
-          "tags": [],
-          "tests": [
+              "id": "60aee255112e33b2be9f-e7a2778a02395245ef1c",
+              "file": "frontend.spec.ts",
+              "line": 186,
+              "column": 1
+            },
             {
-              "timeout": 180000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "inscription tardive et notification du cours attribué",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 8113,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-22T18:15:51.572Z",
-                  "annotations": [],
-                  "attachments": []
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 11,
+                        "column": 15
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 12,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 11,
+                            "column": 15
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 12,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
                 }
               ],
-              "status": "expected"
-            }
-          ],
-          "id": "60aee255112e33b2be9f-a11f864ddbd94eda8325",
-          "file": "frontend.spec.ts",
-          "line": 215,
-          "column": 1
-        },
-        {
-          "title": "assistant responsive et validation des fichiers",
-          "ok": true,
-          "tags": [],
-          "tests": [
+              "id": "60aee255112e33b2be9f-c51452d9bb1a746c6c95",
+              "file": "frontend.spec.ts",
+              "line": 225,
+              "column": 1
+            },
             {
-              "timeout": 180000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
+              "title": "assistant responsive et validation des fichiers",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2447,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-22T18:15:59.691Z",
-                  "annotations": [],
-                  "attachments": []
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 11,
+                        "column": 15
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                        "line": 12,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 11,
+                            "column": 15
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Ces scénarios écrivent des données : utilisez une instance Supabase locale (localhost) et définissez IRGIB_E2E_ALLOW_LOCAL_WRITES=1. Une URL distante est toujours ignorée.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\frontend.spec.ts",
+                            "line": 12,
+                            "column": 6
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
                 }
               ],
-              "status": "expected"
+              "id": "60aee255112e33b2be9f-a813c6d6032fbb494bdd",
+              "file": "frontend.spec.ts",
+              "line": 253,
+              "column": 1
             }
-          ],
-          "id": "60aee255112e33b2be9f-05561a011d5792cf59ac",
-          "file": "frontend.spec.ts",
-          "line": 243,
-          "column": 1
+          ]
+        }
+      ]
+    },
+    {
+      "title": "supabase-workflows.spec.ts",
+      "file": "supabase-workflows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Parcours métier Supabase en environnement local",
+          "file": "supabase-workflows.spec.ts",
+          "line": 110,
+          "column": 6,
+          "specs": [
+            {
+              "title": "1 — connexion admin, enseignant et étudiant, avec refus des autres espaces",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-edc44c63b5be22d41dd7",
+              "file": "supabase-workflows.spec.ts",
+              "line": 115,
+              "column": 3
+            },
+            {
+              "title": "2 — admin : consultation étudiant, création, enseignant assigné et publication de session",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-ce82f863a5621cbb728e",
+              "file": "supabase-workflows.spec.ts",
+              "line": 135,
+              "column": 3
+            },
+            {
+              "title": "3 — enseignant : consultation du cours affecté, du document et des participants",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-04c5acdbd96ef6a8e18b",
+              "file": "supabase-workflows.spec.ts",
+              "line": 146,
+              "column": 3
+            },
+            {
+              "title": "4 — étudiant : connexion matricule, cours autorisé et support pédagogique",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-3aabc97a31dbf37a5fe3",
+              "file": "supabase-workflows.spec.ts",
+              "line": 160,
+              "column": 3
+            },
+            {
+              "title": "5 — évaluation : réponse sauvegardée, chronomètre et résultat après soumission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-db16fe704aebc8019f1b",
+              "file": "supabase-workflows.spec.ts",
+              "line": 170,
+              "column": 3
+            },
+            {
+              "title": "6 — notification persistée, résultats admin et refus REST/Storage anonyme",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-6031ed2892b63ca583ec",
+              "file": "supabase-workflows.spec.ts",
+              "line": 186,
+              "column": 3
+            },
+            {
+              "title": "7 — exposé : remise persistée et pièces visibles par l’enseignant et l’administration",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-4e3d5d0930a8d720e600",
+              "file": "supabase-workflows.spec.ts",
+              "line": 206,
+              "column": 3
+            },
+            {
+              "title": "8 — activation tardive, inscription automatique et notification Realtime",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-0529b7329c3e4df3fded",
+              "file": "supabase-workflows.spec.ts",
+              "line": 238,
+              "column": 3
+            },
+            {
+              "title": "9 — assistant responsive et refus des supports de format interdit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 110,
+                        "column": 6
+                      }
+                    },
+                    {
+                      "type": "skip",
+                      "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                      "location": {
+                        "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                        "line": 111,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-29T08:34:06.185Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 110,
+                            "column": 6
+                          }
+                        },
+                        {
+                          "type": "skip",
+                          "description": "Instance Supabase locale et comptes de recette requis. Voir validation/SUPABASE_E2E_SETUP.md. Les URL distantes ne sont jamais testées en écriture.",
+                          "location": {
+                            "file": "C:\\Users\\ADMIN\\Documents\\Codex\\2026-12-22\\tu-disposes-maintenant-du-cahier-directeur\\work\\github-publish\\frontend-demo\\tests\\supabase-workflows.spec.ts",
+                            "line": 111,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "77f932121b2259950d5a-7b27fb6fa81cced98f29",
+              "file": "supabase-workflows.spec.ts",
+              "line": 259,
+              "column": 3
+            }
+          ]
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-22T18:15:10.325Z",
-    "duration": 52631.016,
-    "expected": 6,
-    "skipped": 0,
+    "startTime": "2026-12-29T08:34:04.082Z",
+    "duration": 13562.78,
+    "expected": 5,
+    "skipped": 15,
     "unexpected": 0,
     "flaky": 0
   }

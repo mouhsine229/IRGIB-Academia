@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   BarChart3, Bell, BookMarked, BookOpen, CalendarDays,
   ChevronRight, GraduationCap, LayoutDashboard, LogOut,
-  Menu, UserRound, Users, UsersRound, X, type LucideIcon,
+  Menu, Moon, Sun, UserRound, Users, UsersRound, X, type LucideIcon,
 } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { fullName } from "@/lib/demo-repository";
@@ -47,11 +47,37 @@ const navigation: Record<Role, { title: string; items: NavItem[] }[]> = {
     ] },
   ],
 };
-export function BrandLogo({ compact = false }: { compact?: boolean }) {
-  return <div className={`brand-logo ${compact ? "brand-compact" : ""}`}>
-    <span className="brand-mark"><Image src="/icons/icon-192.png" alt="Icône IRGIB Academia" width={54} height={54} priority unoptimized /></span>
-    {!compact && <span className="brand-text"><strong>IRGIB Academia</strong><small>IRGIB AFRICA</small></span>}
-  </div>;
+export function BrandLogo({ compact = false, variant = "dark" }: { compact?: boolean; variant?: "light" | "dark" }) {
+  if (compact) {
+    return <Image className="brand-symbol" src="/icons/icon-192.png" alt="IRGIB Academia" width={54} height={54} priority unoptimized />;
+  }
+  const source = variant === "dark" ? "/brand/logo-full-dark.png" : "/brand/logo-full-light.png";
+  const dimensions = variant === "dark" ? { width: 395, height: 145 } : { width: 710, height: 255 };
+  return <span className={`brand-logo brand-logo-${variant}`}>
+    <Image className="brand-logo-image" src={source} alt="IRGIB Academia" {...dimensions} priority unoptimized />
+  </span>;
+}
+function subscribeTheme(listener: () => void) {
+  window.addEventListener("irgib-theme-change", listener);
+  window.addEventListener("storage", listener);
+  return () => { window.removeEventListener("irgib-theme-change", listener); window.removeEventListener("storage", listener); };
+}
+function getDarkTheme() { return document.documentElement.dataset.theme === "dark"; }
+export function ThemeToggle({ floating = false }: { floating?: boolean }) {
+  const dark = useSyncExternalStore(subscribeTheme, getDarkTheme, () => false);
+  useEffect(() => {
+    let preference = "light";
+    try { preference = localStorage.getItem("irgib-theme") ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch { /* storage may be disabled */ }
+    document.documentElement.dataset.theme = preference;
+    window.dispatchEvent(new Event("irgib-theme-change"));
+  }, []);
+  function toggle() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("irgib-theme", next); } catch { /* theme remains active for this page */ }
+    window.dispatchEvent(new Event("irgib-theme-change"));
+  }
+  return <button className={`theme-toggle ${floating ? "theme-toggle-floating" : ""}`} type="button" onClick={toggle} aria-label={dark ? "Passer au thème clair" : "Passer au thème sombre"} aria-pressed={dark} title={dark ? "Thème clair" : "Thème sombre"}>{dark ? <Sun size={17} /> : <Moon size={17} />}<span>{dark ? "Clair" : "Sombre"}</span></button>;
 }
 export function AppShell({ children }: { children: ReactNode }) {
   const { role, data, personId, signOut } = useDemo();
@@ -96,6 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button ref={menuButton} className="menu-toggle icon-btn" aria-label="Ouvrir la navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={22} /></button>
         <div className="breadcrumbs"><span>Espace {roleLabels[role].toLocaleLowerCase("fr")}</span><ChevronRight size={15} /><strong>{active?.label ?? "Vue détaillée"}</strong></div>
         <div className="top-actions">
+          <ThemeToggle />
           <Link href={`${base}/notifications`} className="top-icon" aria-label={`Notifications, ${unread} non lues`}><Bell size={20} />{unread > 0 && <i />}</Link>
           <Link href={`${base}/profil`} className="top-avatar" aria-label="Mon profil">{role === "TEACHER" ? <TeacherAvatar person={person} size={38} /> : initials}</Link>
         </div>

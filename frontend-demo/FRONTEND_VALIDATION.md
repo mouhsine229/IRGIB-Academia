@@ -1,31 +1,21 @@
-# Validation du front-end v1.3
+# Validation de la refonte IRGIB Academia
 
-## Résultats
+## Contrôles locaux
 
-La recette a été exécutée sous Windows sur une copie de travail du front-end avec une installation propre des dépendances. Le navigateur utilise le build de production local.
+La compilation de production, TypeScript, ESLint et les tests navigateur de l’identité, des entrées de rôle, du thème, du contrôle de mot de passe, de la modal d’aide, du mouvement réduit et des largeurs mobiles sont exécutés localement. Les résultats exacts sont consignés dans `validation/refonte-smoke-results.md`.
 
-| Commande | Résultat |
-| --- | --- |
-| `npm ci` | Réussi |
-| `npm run lint` | Réussi |
-| `npx tsc --noEmit` | Réussi |
-| `npm run build` | Réussi |
-| `npx playwright install chromium` | Réussi |
-| `npm run test:ui` | 6 tests réussis |
+Les captures desktop et mobile des écrans publics sont dans `validation/visual-qa/`. `capture-visual-qa.mjs` les régénère depuis `http://localhost:3201`; `report.json` consigne aussi les routes protégées, les débordements et les erreurs de page.
 
-Les journaux, le rapport Playwright et les 17 captures sont dans `validation/`. Les captures proviennent des parcours exécutés dans Chromium.
+Les tests qui créent des cours, des sessions, des réponses, des remises et des résultats n’acceptent que `localhost` et exigent `IRGIB_E2E_ALLOW_LOCAL_WRITES=1`. Ils sont ignorés ici, car Docker, Supabase CLI, les clés locales et les comptes ne sont pas présents. Plusieurs scénarios contiennent aussi encore des fixtures de l’ancienne démo; ils doivent être adaptés aux comptes seedés de l’instance locale avant la validation métier.
 
-## Parcours vérifiés
+## Ce que vérifient les tests navigateur autonomes
 
-- Assistant de création et dialogues aux largeurs 360, 390, 768, 1024 et 1440 pixels.
-- Navigation des trois espaces et redirections des anciennes pages.
-- Création et publication d’un QCM, remise et calcul du résultat.
-- Création et remise d’un exposé, consultation des pièces par l’enseignant et l’administration.
-- Inscription tardive et notification du cours attribué.
-- Sélections dépendantes et validation des fichiers.
+- Les points d’entrée publics affichent le formulaire et l’identité du bon espace.
+- Le thème clair/sombre bascule, persiste dans le navigateur et revient correctement après rechargement.
+- Les écrans d’accès n’introduisent pas de débordement horizontal aux largeurs 360, 390, 768, 850, 1024, 1280 et 1440 pixels.
+- La préférence `prefers-reduced-motion` désactive l’animation d’entrée du formulaire.
+- La route d’accès à l’administration permet de basculer le mot de passe et d’ouvrir/fermer la modal d’aide animée.
 
-## Limites
+## Limites de validation
 
-Les données restent dans le navigateur. Les notifications et les fichiers ne sont pas synchronisés entre appareils. Le backend existant est conservé sans modification. Les cycles ouverts par filière, les identités et les limites de fichiers indiqués dans `FRONTEND_AUDIT.md` restent à confirmer par l’établissement.
-
-Une installation dans le dossier initial a rencontré un fichier de dépendance verrouillé par un processus local. La recette a été réalisée sur une copie propre des sources du front-end avec le même fichier de verrouillage.
+Sans variables Supabase et identifiants de test autorisés, la création de cours, les permissions RLS, les fichiers, Realtime, les évaluations et les résultats ne peuvent pas être rejoués en condition réelle depuis cette session. Les dashboards, la bibliothèque et les pages protégées affichent bien la connexion sans session, mais leur rendu authentifié n’a pas été capturé. Aucun déploiement n’a été effectué.

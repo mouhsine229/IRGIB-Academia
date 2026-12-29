@@ -29,7 +29,7 @@ Application institutionnelle Next.js connectée à Supabase. Les espaces sont s�
 
 ## Activation des enseignants
 
-L’administration saisit le prénom, le nom, l’adresse e-mail et la matière. Le serveur génère l’identifiant `ENS-…` et l’affiche à transmettre à l’enseignant. Aucun mot de passe initial n’est créé par l’administration. L’enseignant définit son mot de passe à sa première activation.
+L’administration saisit le prénom, le nom et l’adresse e-mail. Le serveur génère l’identifiant `ENS-…` et l’affiche à transmettre à l’enseignant. Aucun mot de passe initial n’est créé par l’administration. L’enseignant définit son mot de passe à sa première activation.
 
 Avant d’utiliser ce parcours sur Supabase, exécuter `supabase/04_teacher_activation.sql` dans SQL Editor. La migration conserve RLS et limite les fonctions d’activation au rôle serveur `service_role`. Le détail est dans `supabase/04_TEACHER_ACTIVATION.md`.
 

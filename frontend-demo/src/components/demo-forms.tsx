@@ -38,7 +38,7 @@ export function DemoForm({ title, fields, initial = {}, onSave, onClose }: {
     <div className="stack">{fields.map(f => <Field key={f.key} label={f.label + (f.required ? " *" : "")}>
       {f.options ? <select required={f.required} value={values[f.key] ?? ""} onChange={e => setValues({ ...values, [f.key]: e.target.value })}><option value="">Sélectionner</option>{f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
         : <input type={f.type ?? "text"} required={f.required} value={values[f.key] ?? ""} onChange={e => setValues({ ...values, [f.key]: e.target.value })} />}
-    </Field>)}</div>{error && <p className="field-error" role="alert">{error}</p>}<div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button><button className="btn btn-primary" type="submit" disabled={busy}><Check size={16} /> {busy ? "Enregistrement…" : "Enregistrer"}</button></div>
+    </Field>)}</div>{error && <p className="field-error" role="alert">{error}</p>}<div className="form-actions"><button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button><button className="btn btn-primary" type="submit" disabled={busy} aria-busy={busy}><Check size={16} /> {busy ? "Enregistrement…" : "Enregistrer"}</button></div>
   </form></Modal>;
 }
 export function CreateEntityButton({ kind }: { kind: "student" | "teacher" }) {
@@ -93,7 +93,7 @@ function CreateTeacherButton() {
         <Field label="Adresse e-mail institutionnelle *"><input required type="email" value={email} onChange={event => setEmail(event.target.value)} /></Field>
         <p className="info-box">L’identifiant sera généré automatiquement. Aucun mot de passe n’est demandé ici.</p>
         {error && <p className="field-error" role="alert">{error}</p>}
-        <div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setOpen(false)} disabled={busy}>Annuler</button><button className="btn btn-primary" disabled={busy}>{busy ? "Création…" : "Créer le compte et générer l’identifiant"}</button></div>
+        <div className="form-actions"><button type="button" className="btn btn-outline" onClick={() => setOpen(false)} disabled={busy}>Annuler</button><button className="btn btn-primary" disabled={busy} aria-busy={busy}>{busy ? "Création…" : "Créer le compte et générer l’identifiant"}</button></div>
       </form>}
     </Modal>}</>;
 }

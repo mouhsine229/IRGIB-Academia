@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ClipboardList, GraduationCap, Plus, Users, UsersRound, Clock3, LibraryBig } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ClipboardList, GraduationCap, Plus, Users, UsersRound, LibraryBig, FileText, Bell, CircleHelp } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { classNames, courseName, formatDate, fullName, personName, visibleSessions } from "@/lib/demo-repository";
-import { rolePaths } from "@/lib/types";
 import { Badge, PageHeader, Progress } from "./ui";
 
 function HeroArt() {
@@ -18,86 +17,86 @@ function HeroArt() {
     </g>
   </svg>;
 }
+
 export function Dashboard() {
   const { data, role, personId } = useDemo();
   const person = data.people.find(p => p.id === personId);
   if (!person) return <div className="loading-skeleton" role="status" aria-label="Préparation de l’espace" />;
+
   const sessions = visibleSessions(data, role, personId);
   const sessionIds = new Set(sessions.map(s => s.id));
   const enrollments = data.enrollments.filter(e => sessionIds.has(e.sessionId) && (role !== "STUDENT" || e.studentId === personId));
-  const submitted = enrollments.filter(e => e.status === "Soumis").length;
   const teacherCourses = data.courses.filter(c => c.teacherId === personId);
-  const activeSessions = sessions.filter(s => s.status === "Ouverte");
   const notices = data.notices.filter(n => n.personId === personId).slice(0, 3);
-  const cards = role === "ADMIN" ? [
-    { label: "Cours publiés", value: data.courses.filter(c => c.status === "Publié").length, icon: BookOpen, href: "/admin/cours", tone: "blue" },
-    { label: "Étudiants inscrits", value: data.people.filter(p => p.role === "STUDENT" && p.active).length, icon: Users, href: "/admin/etudiants", tone: "gold" },
-    { label: "Enseignants actifs", value: data.people.filter(p => p.role === "TEACHER" && p.active).length, icon: UsersRound, href: "/admin/enseignants", tone: "teal" },
-    { label: "Sessions ouvertes", value: activeSessions.length, icon: CalendarDays, href: "/admin/sessions", tone: "violet" },
-  ] : role === "TEACHER" ? [
-    { label: "Cours attribués", value: teacherCourses.length, icon: BookOpen, href: "/enseignant/mes-cours", tone: "blue" },
-    { label: "Travaux remis", value: enrollments.filter(e => e.status === "Soumis").length, icon: ClipboardList, href: "/enseignant/mes-sessions", tone: "gold" },
-    { label: "Étudiants suivis", value: new Set(enrollments.map(e => e.studentId)).size, icon: Users, href: "/enseignant/etudiants", tone: "teal" },
-    { label: "Sessions ouvertes", value: activeSessions.length, icon: CalendarDays, href: "/enseignant/mes-sessions", tone: "violet" },
-  ] : [
-    { label: "Mes cours", value: sessions.length, icon: BookOpen, href: "/etudiant/mes-cours", tone: "blue" },
-    { label: "À commencer", value: enrollments.filter(e => e.status === "À commencer").length, icon: Clock3, href: "/etudiant/mes-cours", tone: "gold" },
-    { label: "Résultats obtenus", value: submitted, icon: CheckCircle2, href: "/etudiant/resultats", tone: "teal" },
-    { label: "Ma bibliothèque", value: sessions.filter(s => s.status !== "Annulée" && s.status !== "Archivée").length, icon: LibraryBig, href: "/etudiant/bibliotheque", tone: "violet" },
-  ];
-  const createPath = role === "ADMIN" ? "/admin/cours/nouveau" : role === "TEACHER" ? "/enseignant/mes-cours" : "/etudiant/mes-cours";
-  const chartClasses = data.classes.filter(c => enrollments.some(e => data.people.find(p => p.id === e.studentId)?.classId === c.id));
-  const chart = chartClasses.map(c => {
-    const rows = enrollments.filter(e => data.people.find(p => p.id === e.studentId)?.classId === c.id);
-    const done = rows.filter(e => e.status === "Soumis").length;
-    const running = rows.filter(e => e.status === "Lecture en cours" || e.status === "Évaluation en cours").length;
-    return { name: c.name, label: c.program ? `${c.program} · ${c.level}` : c.name, done, running, waiting: rows.length - done - running, total: rows.length };
-  });
-  const max = Math.max(1, ...chart.map(c => c.total));
+  const submitted = enrollments.filter(e => e.status === "Soumis").length;
+  const activeSessions = sessions.filter(s => s.status === "Ouverte");
+
+  if (role === "ADMIN") {
+    const metrics = [
+      { label: "Cours publiés", value: data.courses.filter(c => c.status === "Publié").length, icon: BookOpen, href: "/admin/cours", tone: "blue" },
+      { label: "Étudiants actifs", value: data.people.filter(p => p.role === "STUDENT" && p.active).length, icon: Users, href: "/admin/etudiants", tone: "gold" },
+      { label: "Enseignants", value: data.people.filter(p => p.role === "TEACHER" && p.active).length, icon: UsersRound, href: "/admin/enseignants", tone: "teal" },
+      { label: "Sessions ouvertes", value: activeSessions.length, icon: CalendarDays, href: "/admin/sessions", tone: "violet" },
+    ];
+    return <>
+      <PageHeader eyebrow="Administration académique" title="Centre de pilotage" description="Une vue d’ensemble sur les cours, les personnes et l’activité pédagogique." />
+      <section className="welcome-banner admin-hero">
+        <HeroArt /><div className="welcome-content"><div className="hero-kicker"><span /> IRGIB AFRICA · 2026–2027</div><h2>Bonjour, {person.first}</h2><p>Les repères essentiels de votre établissement sont réunis ici.</p></div>
+        <Link href="/admin/cours/nouveau" className="hero-action"><Plus size={17} /> Créer un cours</Link>
+      </section>
+      <section className="stat-grid admin-metrics" aria-label="Indicateurs de l’établissement">{metrics.map(({ label, value, icon: Icon, href, tone }) => <Link href={href} className="stat-card" key={label}>
+        <span className={`stat-icon ${tone}`}><Icon size={21} strokeWidth={1.8} /></span><span className="stat-value">{value}</span><span className="stat-label">{label}</span><ArrowRight className="stat-arrow" size={16} />
+      </Link>)}</section>
+      <div className="admin-dashboard-grid">
+        <section className="panel admin-actions-panel"><div className="panel-heading"><div><div className="section-kicker">Raccourcis</div><h2>Actions institutionnelles</h2></div><GraduationCap size={21} /></div>
+          <div className="admin-action-list"><Link href="/admin/cours/nouveau"><span className="action-icon"><BookOpen size={18} /></span><span><strong>Publier un cours</strong><small>Attribuer l’enseignant et les étudiants</small></span><ArrowRight size={17} /></Link>
+            <Link href="/admin/enseignants"><span className="action-icon"><UsersRound size={18} /></span><span><strong>Gérer les enseignants</strong><small>Comptes et identifiants institutionnels</small></span><ArrowRight size={17} /></Link>
+            <Link href="/admin/etudiants"><span className="action-icon"><Users size={18} /></span><span><strong>Consulter les étudiants</strong><small>Matricules et inscriptions</small></span><ArrowRight size={17} /></Link></div>
+        </section>
+        <section className="panel activity-panel admin-activity-panel"><div className="panel-heading"><div><div className="section-kicker">Informations</div><h2>Activité récente</h2></div><Link className="text-link" href="/admin/notifications">Tout voir <ArrowRight size={15} /></Link></div>
+          <div className="activity-list">{notices.length ? notices.map(n => <Link href={n.href} className="activity-item" key={n.id}><span className="activity-icon"><Bell size={17} /></span><span><strong>{n.title}</strong><small>{n.body}</small><time>{formatDate(n.date)}</time></span></Link>) : <p className="muted">Aucune activité récente.</p>}</div>
+        </section>
+      </div>
+      <section className="panel recent-panel"><div className="panel-heading"><div><div className="section-kicker">Calendrier pédagogique</div><h2>Sessions récentes</h2></div><Link className="text-link" href="/admin/sessions">Toutes les sessions <ArrowRight size={15} /></Link></div>
+        {sessions.length ? <div className="table-scroll"><table><thead><tr><th>Cours</th><th>Classe</th><th>Responsable</th><th>Statut</th><th /></tr></thead><tbody>{sessions.slice(0, 5).map(s => <tr key={s.id}><td><strong>{courseName(data, s.courseId)}</strong></td><td>{classNames(data, s.classIds)}</td><td>{personName(data, s.teacherId)}</td><td><Badge>{s.status}</Badge></td><td><Link className="row-link" aria-label={`Ouvrir ${courseName(data, s.courseId)}`} href={`/admin/sessions/${s.id}`}><ArrowRight size={17} /></Link></td></tr>)}</tbody></table></div> : <div className="admin-empty"><CalendarDays size={21} /><strong>Aucune session récente</strong><span>Les sessions apparaîtront ici après publication de cours.</span></div>}
+      </section>
+    </>;
+  }
+
+  if (role === "TEACHER") {
+    const waiting = enrollments.filter(e => e.status === "Soumis").length;
+    return <>
+      <PageHeader eyebrow="Espace pédagogique" title="Mon activité d’enseignement" description="Vos cours, vos classes et le suivi des travaux au même endroit." />
+      <section className="teacher-hero"><div className="teacher-hero-copy"><div className="hero-kicker"><span /> VOTRE ESPACE DE TRAVAIL</div><h2>Bonjour, {person.first}</h2><p>Retrouvez rapidement vos cours attribués et les travaux à examiner.</p><Link href="/enseignant/mes-cours" className="btn btn-primary">Ouvrir mes cours <ArrowRight size={16} /></Link></div>
+        <div className="teacher-hero-stat"><span className="teacher-hero-stat-icon"><ClipboardList size={20} /></span><strong>{waiting}</strong><span>{waiting === 1 ? "travail remis à consulter" : "travaux remis à consulter"}</span><Link href="/enseignant/mes-sessions">Voir les remises <ArrowRight size={14} /></Link></div>
+      </section>
+      <section className="teacher-stat-row" aria-label="Mon activité"><Link href="/enseignant/mes-cours"><BookOpen size={19} /><span><strong>{teacherCourses.length}</strong><small>Cours attribués</small></span><ArrowRight size={16} /></Link><Link href="/enseignant/mes-sessions"><CalendarDays size={19} /><span><strong>{activeSessions.length}</strong><small>Sessions ouvertes</small></span><ArrowRight size={16} /></Link><Link href="/enseignant/etudiants"><Users size={19} /><span><strong>{new Set(enrollments.map(e => e.studentId)).size}</strong><small>Étudiants suivis</small></span><ArrowRight size={16} /></Link></section>
+      <div className="teacher-dashboard-grid"><section className="panel teacher-courses-panel"><div className="panel-heading"><div><div className="section-kicker">Enseignement</div><h2>Mes cours</h2></div><Link className="text-link" href="/enseignant/mes-cours">Tout afficher <ArrowRight size={15} /></Link></div>
+        <div className="teacher-course-list">{teacherCourses.length ? teacherCourses.slice(0, 5).map(course => <Link className="teacher-course-item" href={`/enseignant/mes-cours/${course.id}`} key={course.id}><span className="teacher-course-icon"><BookOpen size={18} /></span><span className="teacher-course-copy"><strong>{course.title}</strong><small>{course.program ?? course.subject} · {course.level}</small></span><span className="teacher-course-meta">{data.sessions.filter(s => s.courseId === course.id).length} session(s)</span><ArrowRight size={16} /></Link>) : <div className="role-empty"><BookOpen size={23} /><strong>Aucun cours attribué</strong><span>Les cours qui vous sont confiés apparaîtront ici.</span></div>}</div>
+      </section>
+        <section className="panel teacher-notices-panel"><div className="panel-heading"><div><div className="section-kicker">À suivre</div><h2>Notifications</h2></div><Link className="text-link" href="/enseignant/notifications">Voir tout <ArrowRight size={15} /></Link></div><div className="activity-list">{notices.length ? notices.map(n => <Link href={n.href} className="activity-item" key={n.id}><span className="activity-icon"><Bell size={17} /></span><span><strong>{n.title}</strong><small>{n.body}</small><time>{formatDate(n.date)}</time></span></Link>) : <p className="muted">Aucune notification récente.</p>}</div></section>
+      </div>
+      <section className="teacher-followup-strip"><span className="followup-icon"><CircleHelp size={20} /></span><span><strong>Besoin de retrouver une classe ou un résultat ?</strong><small>Consultez le suivi des étudiants de vos cours.</small></span><Link className="btn btn-outline" href="/enseignant/etudiants">Ouvrir le suivi <ArrowRight size={15} /></Link></section>
+    </>;
+  }
+
+  const completed = enrollments.filter(e => e.status === "Soumis" || e.status === "Lecture terminée").length;
+  const progress = sessions.length ? Math.round(completed / sessions.length * 100) : 0;
   return <>
-    <PageHeader eyebrow={role === "ADMIN" ? "Pilotage institutionnel" : role === "TEACHER" ? "Espace pédagogique" : "Espace apprentissage"}
-      title={role === "STUDENT" ? "Mon accueil" : "Tableau de bord"} description={role === "ADMIN" ? "Suivez l’activité pédagogique de votre établissement." : role === "TEACHER" ? "Retrouvez vos cours et l’activité de vos classes." : "Retrouvez vos cours et suivez votre progression."} />
-    <section className="welcome-banner">
-      <HeroArt /><div className="welcome-content"><div className="hero-kicker"><span /> Année académique 2026–2027</div>
-        <h2>Bienvenue, {person.first}</h2>
-        <p>{role === "ADMIN" ? "Votre espace de pilotage pédagogique est prêt." : role === "TEACHER" ? "Votre espace pédagogique vous attend." : "Poursuivez votre parcours d’apprentissage."}</p>
-      </div><Link href={createPath} className="hero-action">{role === "ADMIN" ? <Plus size={17} /> : <ArrowRight size={17} />}{role === "ADMIN" ? "Nouveau cours" : role === "TEACHER" ? "Voir mes cours" : "Voir mes cours"}</Link>
+    <PageHeader eyebrow="Mon apprentissage" title="Mon espace étudiant" description="Reprenez vos cours et suivez votre progression académique." />
+    <section className="student-hero"><div className="student-hero-copy"><div className="hero-kicker"><span /> ESPACE ÉTUDIANT</div><h2>Bonjour, {person.first}</h2><p>Un cours à continuer ? Votre parcours reprend là où vous l’avez laissé.</p><Link href="/etudiant/mes-cours" className="btn btn-primary">Continuer mes cours <ArrowRight size={16} /></Link></div>
+      <div className="student-progress-orb" style={{ background: `conic-gradient(#f0bd55 ${progress}%, #ffffff1c ${progress}% 100%)` }} role="img" aria-label={`Progression ${progress} pour cent`}><div><strong>{progress}<small>%</small></strong><span>progression<br />globale</span></div></div>
+      <div className="student-hero-foot"><span><BookOpen size={16} /> {sessions.length} cours accessibles</span><span><CheckCircle2 size={16} /> {completed} terminé{completed === 1 ? "" : "s"}</span></div>
     </section>
-    <section className="stat-grid" aria-label="Indicateurs clés">{cards.map(({ label, value, icon: Icon, href, tone }) => <Link href={href} className="stat-card" key={label}>
-      <span className={`stat-icon ${tone}`}><Icon size={21} strokeWidth={1.8} /></span><span className="stat-value">{value}</span>
-      <span className="stat-label">{label}</span><ArrowRight className="stat-arrow" size={16} />
-    </Link>)}</section>
-    <div className="dashboard-grid">
-      <section className="panel chart-panel"><div className="panel-heading"><div><div className="section-kicker">Participation</div><h2>{role === "STUDENT" ? "Mon parcours" : "Activité par classe"}</h2></div><span className="subtle-tag">Toutes les sessions</span></div>
-        {role === "STUDENT" ? <div className="student-progress">{sessions.map(s => {
-          const e = enrollments.find(e => e.sessionId === s.id);
-          return <Progress key={s.id} label={courseName(data, s.courseId)} value={e?.status === "Soumis" ? 100 : (e?.section ?? 0) * 50} />;
-        })}</div> : <><div className="chart-area" aria-label="Répartition des inscriptions par classe">
-          <div className="chart-grid-lines"><span /><span /><span /><span /></div>
-          {chart.map(c => <div className="chart-column" key={c.name}><div className="bar-stack" style={{ height: `${Math.max(5, c.total / max * 100)}%` }}>
-            <span className="bar-wait" style={{ flex: c.waiting }} /><span className="bar-running" style={{ flex: c.running }} /><span className="bar-done" style={{ flex: c.done }} />
-          </div><small title={c.name}>{c.label}</small></div>)}
-        </div><div className="chart-legend"><span><i className="legend-done" />Soumis</span><span><i className="legend-running" />En cours</span><span><i className="legend-wait" />À commencer</span></div></>}
-      </section>
-      <section className="panel activity-panel"><div className="panel-heading"><div><div className="section-kicker">Journal</div><h2>Activité récente</h2></div>
-        <Link className="text-link" href={`${rolePaths[role]}/notifications`}>Tout voir <ArrowRight size={15} /></Link></div>
-        <div className="activity-list">{notices.length ? notices.map(n => <Link href={n.href} className="activity-item" key={n.id}>
-          <span className="activity-icon"><ClipboardList size={17} /></span><span><strong>{n.title}</strong><small>{n.body}</small><time>{formatDate(n.date)}</time></span>
-        </Link>) : <p className="muted">Aucune activité récente.</p>}</div>
-      </section>
-    </div>
-    <section className="panel recent-panel"><div className="panel-heading"><div><div className="section-kicker">Suivi</div><h2>{role === "TEACHER" ? "Cours attribués" : "Sessions récentes"}</h2></div>
-      <Link className="text-link" href={role === "ADMIN" ? "/admin/sessions" : role === "TEACHER" ? "/enseignant/mes-cours" : "/etudiant/mes-cours"}>{role === "TEACHER" ? "Voir mes cours" : "Voir les sessions"} <ArrowRight size={15} /></Link></div>
-      {role === "TEACHER" ? <div className="stack">{teacherCourses.length ? teacherCourses.map(c =>
-        <div className="resource-row" key={c.id}><span><strong>{c.title}</strong><small>{c.level}</small></span>
-          <Link className="btn btn-outline" href={"/enseignant/mes-cours/" + c.id}>Cours et suivi <ArrowRight size={15} /></Link></div>
-      ) : <p className="muted">Aucun cours attribué pour le moment.</p>}</div> : <>
-      <div className="table-scroll"><table><thead><tr><th>Cours</th>{role !== "STUDENT" && <th>Classe</th>}<th>Responsable</th><th>Statut</th><th /></tr></thead>
-        <tbody>{sessions.slice(0, 4).map(s => <tr key={s.id}><td><strong>{courseName(data, s.courseId)}</strong></td>{role !== "STUDENT" && <td>{classNames(data, s.classIds)}</td>}<td>{personName(data, s.teacherId)}</td><td><Badge>{s.status}</Badge></td>
-          <td><Link className="row-link" aria-label={`Ouvrir ${courseName(data, s.courseId)}`} href={role === "ADMIN" ? `/admin/sessions/${s.id}` : `/etudiant/session/${s.id}`}><ArrowRight size={17} /></Link></td></tr>)}</tbody></table></div></>}
+    <section className="student-learning-section"><div className="student-section-heading"><div><div className="section-kicker">Votre espace de travail</div><h2>Reprendre l’apprentissage</h2><p>Accédez aux supports, consignes et évaluations associés à vos cours.</p></div><Link className="text-link" href="/etudiant/bibliotheque">Ma bibliothèque <ArrowRight size={15} /></Link></div>
+      {sessions.length ? <div className="student-course-grid">{sessions.slice(0, 6).map(session => {
+        const enrollment = enrollments.find(e => e.sessionId === session.id);
+        const course = data.courses.find(c => c.id === session.courseId);
+        const done = enrollment?.status === "Soumis" || enrollment?.status === "Lecture terminée";
+        const value = done ? 100 : enrollment?.status === "Évaluation en cours" ? 72 : enrollment?.status === "Lecture en cours" ? 38 : 0;
+        return <article className="student-course-card" key={session.id}><div className="student-course-card-top"><span className="student-course-icon"><BookOpen size={19} /></span><Badge>{done ? "Lecture terminée" : enrollment?.status ?? session.status}</Badge></div><div className="student-course-card-copy"><small>{course?.program ?? course?.subject ?? "Cours"} · {course?.level ?? ""}</small><h3>{courseName(data, session.courseId)}</h3><p>Enseignant : {personName(data, session.teacherId)}</p></div><Progress value={value} label="Progression" /><Link className="student-course-cta" href={`/etudiant/session/${session.id}`}>{done ? "Revoir le cours" : value ? "Continuer" : "Commencer"} <ArrowRight size={15} /></Link></article>;
+      })}</div> : <div className="role-empty student-empty"><LibraryBig size={27} /><strong>Votre bibliothèque se prépare</strong><span>Les cours attribués à votre classe apparaîtront ici.</span><Link className="btn btn-outline" href="/etudiant/bibliotheque">Ouvrir ma bibliothèque <ArrowRight size={15} /></Link></div>}
     </section>
-    {role === "ADMIN" && <div className="quick-actions"><span><GraduationCap size={17} /> Actions rapides</span>
-      <Link href="/admin/cours/nouveau">Créer un cours</Link><Link href="/admin/etudiants?nouveau=1">Ajouter un étudiant</Link><Link href="/admin/enseignants?nouveau=1">Ajouter un enseignant</Link>
-      <span className="sr-only">Administratrice {fullName(person)}</span></div>}
+    <div className="student-bottom-grid"><Link className="student-shortcut" href="/etudiant/resultats"><span className="shortcut-icon"><CheckCircle2 size={19} /></span><span><strong>Mes résultats</strong><small>{submitted} résultat{submitted === 1 ? "" : "s"} disponible{submitted === 1 ? "" : "s"}</small></span><ArrowRight size={16} /></Link><Link className="student-shortcut" href="/etudiant/notifications"><span className="shortcut-icon shortcut-gold"><Bell size={19} /></span><span><strong>Notifications</strong><small>Consulter les annonces de vos cours</small></span><ArrowRight size={16} /></Link><Link className="student-shortcut" href="/etudiant/bibliotheque"><span className="shortcut-icon shortcut-violet"><FileText size={19} /></span><span><strong>Ma bibliothèque</strong><small>Supports et ressources pédagogiques</small></span><ArrowRight size={16} /></Link></div>
   </>;
 }

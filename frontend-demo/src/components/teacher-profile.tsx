@@ -61,7 +61,7 @@ export function PhotoEditor({ person, onSaved }: { person: Person; onSaved?: () 
       <label className="btn btn-outline file-button"><Camera size={16} /> {person.photo || file ? "Remplacer la photo" : "Importer une photo"}
         <input type="file" accept={photoPolicy.accept} onClick={e => { e.currentTarget.value = ""; }} onChange={e => choose(e.target.files?.[0])} /></label>
       {file && <><small>{file.name} · {fileSize(file.size)}</small><div className="form-actions">
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void save()}>{busy ? "Enregistrement…" : "Enregistrer la photo"}</button>
+        <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => void save()}>{busy ? "Enregistrement…" : "Enregistrer la photo"}</button>
         <button type="button" className="btn btn-ghost" onClick={() => { setFile(null); setPreview(""); }}><X size={15} /> Annuler</button>
       </div></>}
       {error && <p className="field-error" role="alert">{error}</p>}

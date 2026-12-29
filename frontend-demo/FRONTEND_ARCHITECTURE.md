@@ -1,11 +1,17 @@
-# Architecture du frontend
+# Architecture du front-end
 
-`src/app/[[...path]]` accueille les routes de démonstration. Les navigations restent séparées par rôle. `course-editor.tsx` porte le parcours unique de création et de modification. `teacher-profile.tsx` fournit les photos et la sélection de fichiers. `submissions.tsx` affiche la remise et les pièces jointes. Les vues de rôle se trouvent dans `admin-pages.tsx`, `teacher-pages.tsx` et `student-pages.tsx`.
+## Routes et espaces
 
-`programs.ts` centralise les formations de démonstration et les niveaux. `file-policy.ts` centralise les limites de fichiers. `types.ts` définit les données de vue, `demo-data.ts` les exemples. `demo-store.tsx` et `demo-repository.ts` gèrent les modifications locales. `demo-files.ts` conserve les fichiers dans IndexedDB.
+Next.js sert les accès directs `/admin`, `/enseignant` et `/etudiant`. Les écrans de chaque espace sont séparés dans `admin-pages.tsx`, `teacher-pages.tsx` et `student-pages.tsx`, avec des tableaux de bord dédiés dans `dashboard.tsx`. `course-editor.tsx` porte le parcours de création et modification des cours; `submissions.tsx` gère la remise et la consultation des travaux.
 
-## Intégration ultérieure
+## Données et accès
 
-Le contrat de vue prévoit la cible filière, cycle et année, l’enseignant, le support, la durée et les dates, le type d’exercice, les questions avec barème ou la consigne, ainsi que les fichiers et la date de remise. La photo est une ressource associée au profil enseignant.
+Le fournisseur historique nommé `DemoProvider` dans `demo-store.tsx` charge maintenant les données persistantes via `lib/supabase/data.ts`, associe la session Auth à un profil institutionnel, et écoute les changements Realtime. Les commandes d’écriture utilisent les services Supabase déjà présents. Les fichiers passent par les services Supabase Storage dans `lib/demo-files.ts`; le nom de module est conservé pour compatibilité avec le code existant.
 
-L’intégration devra remplacer les opérations locales par les lectures et commandes du serveur, et fournir les références institutionnelles validées. Les fichiers de démonstration et les liens locaux ne sont pas partagés entre appareils. Le backend existant est conservé séparément.
+`course-editor.tsx` garde l’affectation directe de l’enseignant et des classes au cours, les filières/cycles/années, le support et les deux parcours d’exercice. `file-policy.ts` applique les limites de téléversement. Le stockage de préférence du thème dans localStorage ne concerne que l’apparence; il ne remplace pas les données institutionnelles.
+
+## Identité et présentation
+
+Les couleurs, états, animations et règles responsive sont centralisés dans `src/app/globals.css`. Le logo source et ses exports clairs/sombres se trouvent dans `public/brand`; les icônes navigateur et PWA se trouvent dans `public/icons`. Les trois manifestes restent propres à leur espace. Les animations respectent `prefers-reduced-motion`.
+
+La refonte visuelle ne modifie pas les tables, politiques RLS, fonctions SQL, sessions Supabase ni règles métier. Les tests des parcours persistants doivent être exécutés avec l’URL et la clé publique fournies localement ainsi que des comptes autorisés.

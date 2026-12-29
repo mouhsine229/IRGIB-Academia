@@ -1,0 +1,232 @@
+{
+  "baseUrl": "http://localhost:3201",
+  "capturedAt": "2026-12-28T15:50:41.792Z",
+  "publicScreens": [
+    {
+      "name": "accueil-activation-etudiant",
+      "route": "/",
+      "viewport": "desktop",
+      "filename": "accueil-activation-etudiant-desktop.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1000,
+      "heading": "IRGIB Academia"
+    },
+    {
+      "name": "accueil-activation-etudiant",
+      "route": "/",
+      "viewport": "mobile",
+      "filename": "accueil-activation-etudiant-mobile.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 844,
+      "heading": "IRGIB Academia"
+    },
+    {
+      "name": "connexion-administration",
+      "route": "/admin",
+      "viewport": "desktop",
+      "filename": "connexion-administration-desktop.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1000,
+      "heading": "Administration"
+    },
+    {
+      "name": "connexion-administration",
+      "route": "/admin",
+      "viewport": "mobile",
+      "filename": "connexion-administration-mobile.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 844,
+      "heading": "Administration"
+    },
+    {
+      "name": "connexion-enseignant",
+      "route": "/enseignant",
+      "viewport": "desktop",
+      "filename": "connexion-enseignant-desktop.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1000,
+      "heading": "Enseignement"
+    },
+    {
+      "name": "connexion-enseignant",
+      "route": "/enseignant",
+      "viewport": "mobile",
+      "filename": "connexion-enseignant-mobile.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 844,
+      "heading": "Enseignement"
+    },
+    {
+      "name": "activation-enseignant",
+      "route": "/enseignant/activation",
+      "viewport": "desktop",
+      "filename": "activation-enseignant-desktop.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1000,
+      "heading": "Première connexion"
+    },
+    {
+      "name": "activation-enseignant",
+      "route": "/enseignant/activation",
+      "viewport": "mobile",
+      "filename": "activation-enseignant-mobile.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 844,
+      "heading": "Première connexion"
+    },
+    {
+      "name": "connexion-etudiant",
+      "route": "/etudiant",
+      "viewport": "desktop",
+      "filename": "connexion-etudiant-desktop.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1000,
+      "heading": "IRGIB Academia"
+    },
+    {
+      "name": "connexion-etudiant",
+      "route": "/etudiant",
+      "viewport": "mobile",
+      "filename": "connexion-etudiant-mobile.png",
+      "httpStatus": 200,
+      "horizontalOverflow": false,
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 844,
+      "heading": "IRGIB Academia"
+    }
+  ],
+  "themeScreens": [
+    {
+      "route": "/admin",
+      "viewport": "desktop",
+      "filename": "connexion-administration-theme-sombre-desktop.png",
+      "theme": "dark",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/admin",
+      "viewport": "mobile",
+      "filename": "connexion-administration-theme-sombre-mobile.png",
+      "theme": "dark",
+      "width": 390,
+      "scrollWidth": 390,
+      "horizontalOverflow": false
+    }
+  ],
+  "protectedScreens": [
+    {
+      "name": "dashboard-administration",
+      "route": "/admin",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "Administration",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "dashboard-enseignant",
+      "route": "/enseignant",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "Enseignement",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "dashboard-etudiant",
+      "route": "/etudiant",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "IRGIB Academia",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "bibliotheque-etudiant",
+      "route": "/etudiant/bibliotheque",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "IRGIB Academia",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "lecture-cours",
+      "route": "/etudiant/session/validation-locale",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "IRGIB Academia",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "creation-cours",
+      "route": "/admin/cours/nouveau",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "Administration",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "evaluation",
+      "route": "/etudiant/session/validation-locale/evaluation",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "IRGIB Academia",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "resultats",
+      "route": "/etudiant/resultats",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "IRGIB Academia",
+      "loginVisible": true,
+      "profileUnavailable": false
+    },
+    {
+      "name": "notifications",
+      "route": "/etudiant/notifications",
+      "httpStatus": 200,
+      "authenticationRequired": true,
+      "heading": "IRGIB Academia",
+      "loginVisible": true,
+      "profileUnavailable": false
+    }
+  ],
+  "errors": [],
+  "overflowCount": 0,
+  "pageErrorCount": 0
+}

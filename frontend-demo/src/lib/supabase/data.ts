@@ -175,38 +175,35 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
     });
     if (error) throw error;
     const classRows = (after.sessions.find(item => item.courseId === course.id)?.classIds ?? []).map(class_id => ({ course_id: course.id, class_id }));
-    for (const row of classRows) {
-      const { error: classError } = await client.from("course_classes").upsert(row, { onConflict: "course_id,class_id" });
-      if (classError) throw classError;
-    }
     const priorClassIds = before.sessions.find(item => item.courseId === course.id)?.classIds ?? [];
-    for (const classId of priorClassIds.filter(id => !classRows.some(row => row.class_id === id))) {
-      const { error: removeError } = await client.from("course_classes").delete().eq("course_id", course.id).eq("class_id", classId);
-      if (removeError) throw removeError;
-    }
     const previous = oldCourses.get(course.id);
-    for (const section of course.sections) {
-      const { error: sectionError } = await client.from("course_sections").upsert({ id: section.id, course_id: course.id, title: section.title, body: section.body, note: section.note, position: course.sections.indexOf(section) });
-      if (sectionError) throw sectionError;
-    }
-    for (const section of previous?.sections ?? []) if (!course.sections.some(item => item.id === section.id)) {
-      const { error: removeError } = await client.from("course_sections").delete().eq("id", section.id);
-      if (removeError) throw removeError;
-    }
-    for (const question of course.questions) {
-      const { error: questionError } = await client.from("questions").upsert({ id: question.id, course_id: course.id, section_id: question.sectionId ?? null, kind: question.kind === "TRUE_FALSE" ? "true_false" : "single_choice", purpose: question.sectionId ? "reading_check" : "assessment", prompt: question.prompt, options: question.options, points: question.points ?? 1, position: course.questions.indexOf(question) });
-      if (questionError) throw questionError;
-      const { error: keyError } = await client.from("question_keys").upsert({ question_id: question.id, correct_index: question.answer });
+    const sections = course.sections.map((section, position) => ({ id: section.id, course_id: course.id, title: section.title, body: section.body, note: section.note, position }));
+    const removedSectionIds = (previous?.sections ?? []).filter(section => !course.sections.some(item => item.id === section.id)).map(section => section.id);
+    const questions = course.questions.map((question, position) => ({
+      id: question.id, course_id: course.id, section_id: question.sectionId ?? null,
+      kind: question.kind === "TRUE_FALSE" ? "true_false" : "single_choice",
+      purpose: question.sectionId ? "reading_check" : "assessment", prompt: question.prompt,
+      options: question.options, points: question.points ?? 1, position,
+    }));
+    const removedQuestionIds = (previous?.questions ?? []).filter(question => !course.questions.some(item => item.id === question.id)).map(question => question.id);
+    const resources = course.resources.filter(resource => resource.fileKey).map(resource => ({
+      id: resource.id, course_id: course.id, uploaded_by: actor.id, original_name: resource.name,
+      storage_path: resource.fileKey, mime_type: resource.type, size_bytes: resource.size,
+    }));
+    const writes = await Promise.all([
+      classRows.length ? client.from("course_classes").upsert(classRows, { onConflict: "course_id,class_id" }) : Promise.resolve({ error: null }),
+      ...priorClassIds.filter(id => !classRows.some(row => row.class_id === id)).map(classId => client.from("course_classes").delete().eq("course_id", course.id).eq("class_id", classId)),
+      sections.length ? client.from("course_sections").upsert(sections) : Promise.resolve({ error: null }),
+      removedSectionIds.length ? client.from("course_sections").delete().in("id", removedSectionIds) : Promise.resolve({ error: null }),
+      questions.length ? client.from("questions").upsert(questions) : Promise.resolve({ error: null }),
+      removedQuestionIds.length ? client.from("questions").delete().in("id", removedQuestionIds) : Promise.resolve({ error: null }),
+      resources.length ? client.from("course_resources").upsert(resources) : Promise.resolve({ error: null }),
+    ]);
+    const failedWrite = writes.find(result => result.error);
+    if (failedWrite?.error) throw failedWrite.error;
+    if (questions.length) {
+      const { error: keyError } = await client.from("question_keys").upsert(course.questions.map(question => ({ question_id: question.id, correct_index: question.answer })));
       if (keyError) throw keyError;
-    }
-    for (const question of previous?.questions ?? []) if (!course.questions.some(item => item.id === question.id)) {
-      const { error: removeError } = await client.from("questions").delete().eq("id", question.id);
-      if (removeError) throw removeError;
-    }
-    for (const resource of course.resources) {
-      if (!resource.fileKey) continue;
-      const { error: resourceError } = await client.from("course_resources").upsert({ id: resource.id, course_id: course.id, uploaded_by: actor.id, original_name: resource.name, storage_path: resource.fileKey, mime_type: resource.type, size_bytes: resource.size });
-      if (resourceError) throw resourceError;
     }
   }
 
@@ -277,16 +274,30 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
   }
 
   const oldNotices = mapById(before.notices);
+  const newNotices: Notice[] = [];
+  const changedReadNoticeIds: string[] = [];
+  const changedUnreadNoticeIds: string[] = [];
   for (const notice of after.notices) {
     if (same(oldNotices.get(notice.id), notice)) continue;
     if (!oldNotices.has(notice.id)) {
-      const { error } = await client.from("notifications").insert({ id: notice.id, user_id: notice.personId, title: notice.title, body: notice.body, href: notice.href, read_at: notice.read ? new Date().toISOString() : null });
-      if (error) throw error;
+      newNotices.push(notice);
     } else {
-      const { error } = await client.from("notifications").update({ read_at: notice.read ? new Date().toISOString() : null }).eq("id", notice.id).eq("user_id", actor.id);
-      if (error) throw error;
+      (notice.read ? changedReadNoticeIds : changedUnreadNoticeIds).push(notice.id);
     }
   }
+  if (newNotices.length) {
+    const { error } = await client.from("notifications").insert(newNotices.map(notice => ({
+      id: notice.id, user_id: notice.personId, title: notice.title, body: notice.body, href: notice.href,
+      read_at: notice.read ? new Date().toISOString() : null,
+    })));
+    if (error) throw error;
+  }
+  const noticeUpdates = await Promise.all([
+    changedReadNoticeIds.length ? client.from("notifications").update({ read_at: new Date().toISOString() }).in("id", changedReadNoticeIds).eq("user_id", actor.id) : Promise.resolve({ error: null }),
+    changedUnreadNoticeIds.length ? client.from("notifications").update({ read_at: null }).in("id", changedUnreadNoticeIds).eq("user_id", actor.id) : Promise.resolve({ error: null }),
+  ]);
+  const failedNoticeUpdate = noticeUpdates.find(result => result.error);
+  if (failedNoticeUpdate?.error) throw failedNoticeUpdate.error;
 
   for (const enrollment of after.enrollments) {
     if (!enrollment.submission?.files.length) continue;

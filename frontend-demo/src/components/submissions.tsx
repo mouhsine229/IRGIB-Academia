@@ -116,7 +116,7 @@ export function EssaySubmission({ course, entry, sessionId, duration, closes }: 
         <button className="btn btn-outline" onClick={() => setFiles(old => old.filter((_, j) => j !== i))}>Retirer</button></div>)}
       <Field label="Commentaire facultatif"><textarea rows={4} value={comment} onChange={e => setComment(e.target.value)} /></Field>
       {error && <p className="field-error" role="alert">{error}</p>}
-      <div className="form-actions"><button className="btn btn-primary" disabled={!files.length || busy} onClick={() => setConfirm(true)}>{busy ? "Enregistrement…" : "Remettre mon travail"}</button></div>
+      <div className="form-actions"><button className="btn btn-primary" disabled={!files.length || busy} aria-busy={busy} onClick={() => setConfirm(true)}>{busy ? "Enregistrement…" : "Remettre mon travail"}</button></div>
     </section>
     {confirm && <Confirm title="Confirmer la remise ?" description={"Vous allez remettre " + files.length + " fichier(s)."} onClose={() => setConfirm(false)} onConfirm={() => void submit()} />}
   </>;
