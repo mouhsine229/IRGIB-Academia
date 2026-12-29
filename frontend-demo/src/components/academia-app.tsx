@@ -98,7 +98,7 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
     {audience !== "ADMIN" && <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
       <h1>{audience === "TEACHER" ? "Enseignement" : "IRGIB Academia"}</h1>
       <p>{audience === "TEACHER" ? <>Vos cours.<br />Vos étudiants. Votre suivi.</> : <>Le savoir organisé.<br />L’excellence partagée.</>}</p></div><small>IRGIB AFRICA · NOVATECH</small></section>}
-    <section className={`login-form-panel ${audience === "ADMIN" ? "admin-login-form-panel" : ""}`}><div className="login-inner">{audience === "ADMIN" && <div className="admin-login-brand"><BrandLogo /></div>}<div className="eyebrow">{copy.eyebrow}</div><h2>{audience === "ADMIN" ? "Connexion administrateur" : copy.title}</h2><p>{audience === "ADMIN" ? "Accès réservé à l’équipe d’administration." : copy.description}</p>
+    <section className={`login-form-panel ${audience === "ADMIN" ? "admin-login-form-panel" : ""}`}><div className="login-inner">{audience === "ADMIN" && <div className="admin-login-brand"><BrandLogo variant="light" /></div>}<div className="eyebrow">{copy.eyebrow}</div><h2>{audience === "ADMIN" ? "Connexion administrateur" : copy.title}</h2><p>{audience === "ADMIN" ? "Accès réservé à l’équipe d’administration." : copy.description}</p>
       <form onSubmit={e => {
         e.preventDefault();
         if (audience === "ADMIN" && !login.includes("@")) { setError("Utilisez l’adresse e-mail de l’administration."); return; }
