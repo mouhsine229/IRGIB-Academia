@@ -1287,3 +1287,39 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 @media (prefers-reduced-motion: reduce) {
   .video-watch-track span { transition: none; }
 }
+
+/* Le portail étudiant utilise le même équilibre latéral que les autres espaces. */
+@media (min-width: 761px) {
+  .login-layout.login-student {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(430px, .98fr);
+    grid-template-rows: minmax(100svh, auto);
+    align-items: stretch;
+  }
+  .login-layout.login-student .login-brand-panel {
+    grid-area: 1 / 1;
+    order: 1;
+    min-height: 100svh;
+  }
+  .login-layout.login-student .login-form-panel {
+    grid-area: 1 / 2;
+    order: 2;
+    align-self: stretch;
+    width: auto;
+    min-height: 100svh;
+    margin: 0;
+    padding: clamp(28px, 4vw, 68px);
+    border: 0;
+    border-radius: 0;
+  }
+  .login-layout.login-student .login-inner { width: min(490px, 100%); }
+}
+@media (max-width: 760px) {
+  .login-layout.login-student .login-form-panel {
+    width: auto;
+    min-height: 0;
+    margin: -31px 12px 22px;
+    padding: 0;
+    border-radius: 21px;
+  }
+}
