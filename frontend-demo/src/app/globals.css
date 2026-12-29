@@ -1128,3 +1128,116 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .topbar, .dropdown, .modal, .toast, .theme-toggle, .pwa-install-button { background-color: var(--surface); }
 }
+
+
+/* Refonte des portes d'entrée : trois compositions éditoriales, trois identités. */
+.login-layout{position:relative;isolation:isolate;min-height:100svh;overflow:clip;background:#faf9f6;grid-template-columns:minmax(0,1.08fr) minmax(430px,.92fr)}
+.login-layout.login-admin{--portal-accent:#e7c16a;--portal-cta:#1c63bd;--portal-ink:#10213c;grid-template-columns:minmax(0,1.12fr) minmax(430px,.88fr)}
+.login-layout.login-teacher{--portal-accent:#83e2c5;--portal-cta:#087e70;--portal-ink:#103735;grid-template-columns:minmax(420px,.86fr) minmax(0,1.14fr)}
+.login-layout.login-student{--portal-accent:#9bbcff;--portal-cta:#4269d2;--portal-ink:#112747;grid-template-columns:minmax(0,1.02fr) minmax(430px,.98fr)}
+.login-layout.welcome-layout{--portal-accent:#f1cd77;--portal-cta:#1c63bd;--portal-ink:#10213c;grid-template-columns:minmax(0,1.08fr) minmax(450px,.92fr)}
+.login-brand-panel{position:relative;isolation:isolate;min-height:100svh;padding:clamp(28px,4.8vw,78px);overflow:hidden;background:linear-gradient(132deg,#07172f 0%,#0b2a50 51%,#13527b 100%);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(28px,5vh,64px)}
+.login-brand-panel::before{content:"";position:absolute;z-index:-1;inset:-8%;background:radial-gradient(ellipse at 76% 45%,rgb(74 145 209/.22),transparent 31%),radial-gradient(ellipse at 12% 92%,rgb(218 176 78/.11),transparent 28%);animation:portal-bloom 17s ease-in-out infinite alternate;pointer-events:none}
+.login-brand-panel::after{content:"";position:absolute;z-index:-1;width:min(35vw,430px);aspect-ratio:1;right:-13%;top:13%;border:0;border-radius:50%;background:radial-gradient(circle,rgb(241 205 119/.1),transparent 68%);box-shadow:none;pointer-events:none}
+.login-brand-panel .brand-logo-image{height:clamp(47px,5vw,67px);max-width:min(330px,100%);filter:drop-shadow(0 6px 17px rgb(0 0 0/.12))}
+.login-brand-content{position:relative;z-index:1;width:100%;min-height:min(65vh,670px);display:flex;flex-direction:column;justify-content:center;padding:0 clamp(110px,16vw,238px) 0 0}
+.login-brand-content::before{content:"";position:absolute;z-index:-1;width:clamp(210px,24vw,330px);height:clamp(260px,31vw,410px);right:3%;top:50%;transform:translateY(-50%) rotate(8deg);border:1px solid rgb(255 255 255/.16);border-radius:30px;background:radial-gradient(ellipse at 53% 34%,rgb(255 255 255/.17),transparent 28%),linear-gradient(153deg,rgb(255 255 255/.11),rgb(255 255 255/.035));box-shadow:0 34px 90px rgb(0 0 0/.18),inset 0 1px rgb(255 255 255/.18);backdrop-filter:blur(14px)}
+.login-brand-content::after{content:"IRGIB  /  ACADEMIA";position:absolute;z-index:2;right:-2%;bottom:13%;display:grid;place-items:center;min-height:44px;padding:0 15px;border:1px solid rgb(255 255 255/.2);border-radius:13px;color:#f4d98d;background:rgb(9 30 57/.78);box-shadow:0 15px 35px rgb(0 0 0/.17);backdrop-filter:blur(18px);font-size:9px;font-weight:800;letter-spacing:.17em;transform:rotate(-3deg)}
+.login-brand-content .hero-kicker{position:relative;z-index:3;margin-bottom:22px;color:var(--portal-accent,#e7c16a);font-size:10px;letter-spacing:.18em}
+.login-brand-content h1{position:relative;z-index:3;max-width:590px;margin:0 0 20px;color:#fff;font-size:clamp(42px,5.5vw,79px);line-height:.98;letter-spacing:-.068em;text-wrap:balance}
+.login-brand-content p{position:relative;z-index:3;max-width:430px;color:rgb(233 241 250/.77);font-size:clamp(15px,1.6vw,19px);line-height:1.7}
+.login-brand-panel>small{position:relative;z-index:2;color:var(--portal-accent,#e7c16a);font-size:9px;font-weight:750;letter-spacing:.14em}
+.login-form-panel{position:relative;min-height:100svh;display:grid;place-items:center;padding:clamp(26px,4.2vw,72px);border:0!important;background:radial-gradient(ellipse at 100% 0%,rgb(229 209 163/.21),transparent 28%),#faf9f6}
+.login-inner{position:relative;z-index:2;width:min(450px,100%);padding:clamp(24px,3.1vw,39px);border:1px solid rgb(255 255 255/.88);border-radius:25px;background:rgb(255 255 255/.89);box-shadow:0 28px 86px rgb(10 30 57/.11),inset 0 1px #fff;backdrop-filter:blur(24px) saturate(150%)}
+.login-inner .login-logo{display:none}.login-inner .eyebrow{margin:0 0 8px;color:var(--portal-accent,#a97a16);font-size:9px;letter-spacing:.17em}
+.login-inner h2{color:var(--portal-ink,#10213c);font-size:clamp(30px,3.2vw,39px);letter-spacing:-.06em}
+.login-inner>p{margin:8px 0 25px;color:#63738a;font-size:13px;line-height:1.65}
+.login-inner form{gap:15px}.login-inner .field{gap:8px}.login-inner .field>span:first-child{color:#263952;font-size:11px;font-weight:700}
+.login-inner .field input:not([type=checkbox]){min-height:50px;border:1px solid #d8e1ec;border-radius:12px;background:#fff;font-size:13px;transition:border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}
+.login-inner .field input:not([type=checkbox]):focus{border-color:var(--portal-cta,#1c63bd);box-shadow:0 0 0 4px color-mix(in srgb,var(--portal-cta,#1c63bd) 12%,transparent);transform:translateY(-1px)}
+.login-inner .password-input{min-height:51px;border:1px solid #d8e1ec;border-radius:12px;background:#fff}
+.login-inner .password-input:focus-within{border-color:var(--portal-cta,#1c63bd);box-shadow:0 0 0 4px color-mix(in srgb,var(--portal-cta,#1c63bd) 12%,transparent)}
+.login-inner .password-input input:not([type=checkbox]){min-height:47px;border:0;box-shadow:none}.login-inner .password-input button{min-width:41px;color:#657890}
+.login-inner .login-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}.login-inner .login-options label{color:#697990;font-size:11px}
+.login-inner .text-link{color:var(--portal-cta,#1c63bd);font-size:11px;font-weight:750}
+.login-inner .btn-primary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:7px;border:1px solid var(--portal-cta,#1c63bd);border-radius:13px;background:var(--portal-cta,#1c63bd);box-shadow:0 9px 22px color-mix(in srgb,var(--portal-cta,#1c63bd) 24%,transparent)}
+.login-inner .btn-primary:hover{filter:brightness(1.08);transform:translateY(-2px)}.login-inner .btn-primary:active{transform:translateY(0) scale(.99)}
+.login-layout .theme-toggle-floating{z-index:20;top:16px;right:16px}
+.login-layout.login-admin .login-brand-panel{background:linear-gradient(132deg,#07172f 0%,#0b2a50 51%,#13527b 100%)}
+.login-layout.login-admin .login-form-panel{background:radial-gradient(ellipse at 100% 0%,rgb(232 193 106/.18),transparent 31%),#faf9f6}
+.login-layout.login-teacher .login-brand-panel{order:2;background:linear-gradient(142deg,#07292d 0%,#0b4a48 57%,#087d70 100%)}
+.login-layout.login-teacher .login-form-panel{order:1;background:radial-gradient(ellipse at 0% 100%,rgb(131 226 197/.22),transparent 32%),#f5f8f5}
+.login-layout.login-teacher .login-brand-panel::before{background:radial-gradient(ellipse at 71% 41%,rgb(109 235 200/.23),transparent 32%),radial-gradient(ellipse at 9% 91%,rgb(255 255 255/.08),transparent 29%)}
+.login-layout.login-teacher .login-brand-content::before{transform:translateY(-50%) rotate(-9deg);border-radius:42px 22px 35px 22px;background:radial-gradient(ellipse at 54% 28%,rgb(131 226 197/.2),transparent 30%),linear-gradient(145deg,rgb(255 255 255/.12),rgb(255 255 255/.035))}
+.login-layout.login-teacher .login-brand-content::after{content:"ENSEIGNER  /  ACCOMPAGNER";color:#a2efdc;transform:rotate(3deg)}
+.login-layout.login-student .login-brand-panel{order:1;color:#10213c;background:linear-gradient(142deg,#f0f5fd 0%,#e6eefb 55%,#dce9fb 100%)}
+.login-layout.login-student .login-brand-panel::before{background:radial-gradient(ellipse at 77% 45%,rgb(66 105 210/.19),transparent 33%),radial-gradient(ellipse at 12% 90%,#fff,transparent 37%)}
+.login-layout.login-student .login-brand-panel::after{background:radial-gradient(circle,rgb(66 105 210/.13),transparent 70%)}
+.login-layout.login-student .login-brand-content::before{border-color:rgb(47 83 151/.13);background:radial-gradient(ellipse at 54% 31%,rgb(80 126 219/.17),transparent 29%),linear-gradient(153deg,rgb(255 255 255/.82),rgb(255 255 255/.37));box-shadow:0 34px 80px rgb(47 83 138/.12),inset 0 1px #fff}
+.login-layout.login-student .login-brand-content::after{content:"APPRENDRE  ·  RÉUSSIR  ·  BÂTIR";color:#355aab;border-color:rgb(63 99 172/.15);background:rgb(255 255 255/.82);box-shadow:0 15px 35px rgb(47 83 138/.11)}
+.login-layout.login-student .login-brand-content h1{color:#10213c}.login-layout.login-student .login-brand-content p{color:#596d89}.login-layout.login-student .login-brand-panel>small{color:#355aab}
+.login-layout.login-student .login-form-panel{order:2;background:radial-gradient(ellipse at 100% 0%,rgb(89 129 225/.23),transparent 33%),linear-gradient(145deg,#102647,#182e57 61%,#222d61)}
+.login-layout.login-student .login-inner{border-color:rgb(255 255 255/.78);background:rgb(255 255 255/.94);box-shadow:0 30px 82px rgb(0 0 0/.23),inset 0 1px #fff}
+.login-layout.welcome-layout .login-brand-panel{background:linear-gradient(132deg,#07172f 0%,#0b2a50 51%,#13527b 100%)}
+.login-layout.welcome-layout .login-form-panel{background:radial-gradient(ellipse at 0% 100%,rgb(104 167 255/.17),transparent 31%),#faf9f6}
+.login-layout.welcome-layout .login-brand-content::before{transform:translateY(-50%) rotate(-4deg)}
+.login-layout.welcome-layout .login-brand-content::after{content:"MATRICULE  →  MOT DE PASSE  →  VOTRE ESPACE";right:-7%;bottom:9%;color:#f4d98d;font-size:8px;letter-spacing:.1em;transform:rotate(-2deg)}
+.login-layout.welcome-layout .login-inner{width:min(490px,100%)}.login-layout.welcome-layout .login-inner h2{font-size:clamp(29px,3vw,36px)}
+.login-layout.welcome-layout .demo-access{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:15px}
+.login-layout.welcome-layout .demo-access .section-kicker{color:#718198;font-size:10px;font-weight:700}
+.login-layout.welcome-layout .demo-access .btn-outline{min-height:39px;border-radius:10px;font-size:10px}
+@keyframes portal-bloom{from{transform:translate3d(-.5%,0,0) scale(1)}to{transform:translate3d(1.4%,-1%,0) scale(1.035)}}
+@media(max-width:1050px){
+ .login-layout.login-admin{grid-template-columns:minmax(0,1fr) minmax(390px,.92fr)}
+ .login-layout.login-teacher{grid-template-columns:minmax(360px,.88fr) minmax(0,1.12fr)}
+ .login-layout.login-student{grid-template-columns:minmax(0,1fr) minmax(390px,1fr)}
+ .login-brand-panel{padding:34px}.login-brand-content{padding-right:150px}
+ .login-brand-content::before{right:-8px;width:210px;height:280px}.login-brand-content::after{right:-12px}
+ .login-brand-content h1{font-size:clamp(40px,5vw,62px)}
+}
+@media(max-width:760px){
+ .login-layout,.login-layout.login-admin,.login-layout.login-teacher,.login-layout.login-student,.login-layout.welcome-layout{display:flex;min-height:100svh;flex-direction:column;overflow:hidden}
+ .login-brand-panel,.login-layout.login-teacher .login-brand-panel{order:1;position:relative;min-height:286px;padding:22px 21px 54px;gap:22px}
+ .login-layout.login-student .login-brand-panel{min-height:286px}
+ .login-form-panel,.login-layout.login-teacher .login-form-panel,.login-layout.login-student .login-form-panel{order:2;position:relative;z-index:4;min-height:0;margin:-31px 12px 22px;padding:0;place-items:stretch;background:transparent}
+ .login-inner,.login-layout.login-student .login-inner{width:100%;padding:22px 18px;border-radius:21px}
+ .login-brand-content{display:block;min-height:0;padding:0}
+ .login-brand-content .hero-kicker{margin-bottom:10px;font-size:8px}
+ .login-brand-content h1{max-width:min(78%,370px);margin:0 0 10px;font-size:clamp(32px,8.5vw,45px)}
+ .login-brand-content p{max-width:min(74%,340px);font-size:12px;line-height:1.5}
+ .login-brand-content::before{width:150px;height:195px;right:-28px;top:52%;transform:translateY(-50%) rotate(7deg);border-radius:22px}
+ .login-brand-content::after{right:-22px;bottom:-18px;min-height:34px;padding:0 9px;font-size:7px}
+ .login-layout.login-teacher .login-brand-content::before{transform:translateY(-50%) rotate(-8deg)}
+ .login-layout.welcome-layout .login-brand-content::after{right:-30px;bottom:-22px;max-width:165px;text-align:center}
+ .login-brand-panel .brand-logo-image{height:43px;max-width:198px}.login-brand-panel>small{display:none}
+ .login-inner h2{font-size:30px}.login-inner>p{margin-bottom:19px}.login-inner form{gap:13px}
+ .login-layout .theme-toggle-floating{top:12px;right:12px}
+ .login-layout .login-inner .login-options{align-items:flex-start}
+ .login-layout.welcome-layout .demo-access{margin-top:13px;padding-top:12px}
+}
+@media(max-width:380px){
+ .login-brand-panel{min-height:268px;padding-left:17px;padding-right:17px}
+ .login-brand-content h1{max-width:74%;font-size:31px}.login-brand-content p{max-width:75%;font-size:11px}
+ .login-inner{padding:20px 15px}.login-inner .login-options{font-size:10px}
+}
+[data-theme=dark] .login-form-panel{background:#0c1727!important}
+[data-theme=dark] .login-inner{border-color:#344862;background:rgb(20 35 57/.96)}
+[data-theme=dark] .login-inner h2{color:#f2f6fc}
+[data-theme=dark] .login-inner>p,[data-theme=dark] .login-inner .login-options label{color:#b2c0d2}
+[data-theme=dark] .login-inner .field>span:first-child{color:#d4deeb}
+[data-theme=dark] .login-inner .field input:not([type=checkbox]),[data-theme=dark] .login-inner .password-input{border-color:#394e69;background:#0b1728;color:#f4f7fc}
+[data-theme=dark] .login-inner .password-input button{color:#c2d0e2}[data-theme=dark] .login-inner .text-link{color:#91baff}
+@media(prefers-reduced-motion:reduce){.login-brand-panel::before,.login-brand-panel::after{animation:none!important}}
+
+/* L'entrée étudiante utilise une scène bleue lumineuse distincte du portail admin. */
+.login-layout.login-student .login-brand-panel {
+  color: #fff;
+  background: linear-gradient(137deg, #123a77 0%, #1d55ad 52%, #405fc2 100%);
+}
+.login-layout.login-student .login-brand-panel::before {
+  background: radial-gradient(ellipse at 76% 42%, rgb(158 194 255 / .24), transparent 34%), radial-gradient(ellipse at 10% 91%, rgb(178 197 255 / .12), transparent 35%);
+}
+.login-layout.login-student .login-brand-panel::after { background: radial-gradient(circle, rgb(143 178 255 / .18), transparent 70%); }
+.login-layout.login-student .login-brand-content h1 { color: #fff; }
+.login-layout.login-student .login-brand-content p { color: rgb(239 244 255 / .8); }
+.login-layout.login-student .login-brand-panel > small { color: #d7e5ff; }
