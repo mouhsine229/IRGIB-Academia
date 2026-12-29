@@ -95,10 +95,10 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
         ? { className: "login-student", eyebrow: "Espace étudiant", title: "Espace étudiant", description: "Accédez à vos cours, vos travaux et vos résultats.", field: "Adresse e-mail ou matricule", placeholder: "Votre adresse e-mail ou matricule", firstConnection: true }
         : { className: "login-generic", eyebrow: "Bienvenue", title: "Connexion", description: "Accédez à votre espace institutionnel.", field: "Adresse e-mail ou matricule", placeholder: "Votre identifiant", firstConnection: true };
   return <div className={`login-layout ${copy.className}`}><ThemeToggle floating />
-    <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
-      <h1>{audience === "ADMIN" ? "Administration" : audience === "TEACHER" ? "Enseignement" : "IRGIB Academia"}</h1>
-      <p>{audience === "ADMIN" ? <>Une vision claire<br />pour toute l’institution.</> : audience === "TEACHER" ? <>Vos cours.<br />Vos étudiants. Votre suivi.</> : <>Le savoir organisé.<br />L’excellence partagée.</>}</p></div><small>IRGIB AFRICA · NOVATECH</small></section>
-    <section className="login-form-panel"><div className="login-inner"><div className="eyebrow">{copy.eyebrow}</div><h2>{copy.title}</h2><p>{copy.description}</p>
+    {audience !== "ADMIN" && <section className="login-brand-panel"><BrandLogo /><div className="login-brand-content"><div className="hero-kicker"><span /> Plateforme institutionnelle</div>
+      <h1>{audience === "TEACHER" ? "Enseignement" : "IRGIB Academia"}</h1>
+      <p>{audience === "TEACHER" ? <>Vos cours.<br />Vos étudiants. Votre suivi.</> : <>Le savoir organisé.<br />L’excellence partagée.</>}</p></div><small>IRGIB AFRICA · NOVATECH</small></section>}
+    <section className={`login-form-panel ${audience === "ADMIN" ? "admin-login-form-panel" : ""}`}><div className="login-inner">{audience === "ADMIN" && <div className="admin-login-brand"><BrandLogo /></div>}<div className="eyebrow">{copy.eyebrow}</div><h2>{audience === "ADMIN" ? "Connexion administrateur" : copy.title}</h2><p>{audience === "ADMIN" ? "Accès réservé à l’équipe d’administration." : copy.description}</p>
       <form onSubmit={e => {
         e.preventDefault();
         if (audience === "ADMIN" && !login.includes("@")) { setError("Utilisez l’adresse e-mail de l’administration."); return; }
