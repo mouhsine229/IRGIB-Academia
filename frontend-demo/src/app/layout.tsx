@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     apple: "/icons/apple-touch-icon.png",
   },
 };
-export const viewport: Viewport = { themeColor: "#101c32" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="fr"><body><DemoProvider>{children}<PwaRegistration /><PwaInstallButton /></DemoProvider></body></html>;
+  return <html lang="fr" data-theme="light"><body><DemoProvider>{children}<PwaRegistration /><PwaInstallButton /></DemoProvider></body></html>;
 }

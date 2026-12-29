@@ -67,7 +67,7 @@ export function ThemeToggle({ floating = false }: { floating?: boolean }) {
   const dark = useSyncExternalStore(subscribeTheme, getDarkTheme, () => false);
   useEffect(() => {
     let preference = "light";
-    try { preference = localStorage.getItem("irgib-theme") ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch { /* storage may be disabled */ }
+    try { preference = localStorage.getItem("irgib-theme") ?? "light"; } catch { /* storage may be disabled */ }
     document.documentElement.dataset.theme = preference;
     window.dispatchEvent(new Event("irgib-theme-change"));
   }, []);

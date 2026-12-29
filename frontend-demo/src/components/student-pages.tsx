@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Clock3, FileText, Lightbulb } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Clock3, FileText, Lightbulb, Video } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { formatDate, personName, visibleSessions } from "@/lib/demo-repository";
 import type { CourseSession, Enrollment } from "@/lib/types";
@@ -39,11 +39,16 @@ function CourseCards({ sessions, library }: { sessions: CourseSession[]; library
     .filter(r => r.course && r.enrollment && (filter === "Tous" || r.enrollment.status === filter)
       && (!subject || r.course.subject === subject) && r.course.title.toLowerCase().includes(search.toLowerCase()));
   return <><PageHeader eyebrow="Mon apprentissage" title={library ? "Ma bibliothèque" : "Mes cours"} description={library ? "Retrouvez les supports de vos cours accessibles." : "Suivez vos sessions et reprenez votre apprentissage."} />
+    {library && <section className="library-hero" aria-label="Votre bibliothèque pédagogique">
+      <div className="library-hero-copy"><span className="library-kicker">CENTRE DE RESSOURCES</span><h2>Apprenez à votre rythme.</h2><p>Vos documents et vidéos, réunis au même endroit. Reprenez chaque cours là où vous l’avez laissé.</p></div>
+      <div className="library-hero-side"><div><BookOpenCheck size={19} /><strong>{rows.length}</strong><span>cours accessibles</span></div><div><Video size={19} /><strong>{rows.filter(row => row.course.resources.some(resource => resource.type.startsWith("video/"))).length}</strong><span>cours vidéo</span></div></div>
+      <div className="library-orbit library-orbit-one" /><div className="library-orbit library-orbit-two" />
+    </section>}
     <div className="tabs">{states.map(s => <button key={s} className={filter === s ? "selected" : ""} onClick={() => setFilter(s)}>{s}</button>)}</div>
     <div className="table-tools standalone-tools"><Field label="Rechercher"><input value={search} placeholder="Titre du cours" onChange={e => setSearch(e.target.value)} /></Field>
       <Field label="Matière"><select value={subject} onChange={e => setSubject(e.target.value)}><option value="">Toutes</option>{[...new Set(data.courses.filter(c => sessions.some(s => s.courseId === c.id)).map(c => c.subject))].map(s => <option key={s}>{s}</option>)}</select></Field></div>
     <div className="course-grid">{rows.map(({ session: s, course: c, enrollment: e }) => <article className="course-card" key={s.id}>
-      <div className="course-card-art"><BookOpen size={27} /><span>{c.subject}</span></div>
+      <div className={`course-card-art ${library ? "library-card-art" : ""}`}><BookOpen size={27} /><span>{c.subject}</span>{library && <small>{c.resources.some(resource => resource.type.startsWith("video/")) ? "SUPPORT VIDÉO" : "SUPPORT DE COURS"}</small>}</div>
       <div className="course-card-body"><div className="panel-heading"><span className="section-kicker">{c.level}</span><Badge>{c.exercise?.type === "EXPOSE" ? submissionStatus(e, c) : e.status}</Badge></div>
         <h2>{c.title}</h2><p>{personName(data, s.teacherId)}</p><p className="muted"><Clock3 size={15} /> Clôture · {formatDate(s.closes)}</p>
         <Progress value={["Soumis", "Lecture terminée"].includes(e.status) ? 100 : e.section / Math.max(1, c.sections.length) * 100} label="Progression" />
@@ -78,6 +83,7 @@ function Reader({ id }: { id: string }) {
   const router = useRouter();
   const [index, setIndex] = useState<number | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [verifiedVideos, setVerifiedVideos] = useState<Record<string, boolean>>({});
   const enrollmentId = enrollment?.id;
   const expire = useCallback(() => {
     if (!enrollmentId) return;
@@ -85,6 +91,8 @@ function Reader({ id }: { id: string }) {
   }, [enrollmentId, mutate]);
   if (!session || !course || !enrollment) return <Missing />;
   const e = enrollment;
+  const videoResources = course.resources.filter(resource => resource.type.startsWith("video/"));
+  const videosVerified = videoResources.every(resource => verifiedVideos[resource.id] === true);
   const chapter = Math.min(index ?? e.section, Math.max(0, course.sections.length - 1));
   const section = course.sections[chapter];
   const checks = course.questions.filter(q => q.sectionId === section?.id);
@@ -99,8 +107,12 @@ function Reader({ id }: { id: string }) {
       <div className="identity-line"><TeacherAvatar person={data.people.find(p => p.id === session.teacherId)} /><span>{personName(data, session.teacherId)}</span></div>
       <p className="muted">Durée attribuée · {session.duration} minutes · Clôture · {new Date(session.closes).toLocaleString("fr-FR")}</p>{course.description && <p>{course.description}</p>}
       {e.status === "À commencer" ? <button className="btn btn-primary" onClick={() => { void update(item => { item.status = "Lecture en cours"; item.startedAt = Date.now(); }, "Lecture commencée."); }}>Commencer la lecture</button>
-        : <>{course.resources.map(r => <DocumentViewer key={r.id} resource={r} />)}
-          {e.status === "Lecture en cours" && <button className="btn btn-primary" onClick={() => {
+        : <>{course.resources.map(r => <DocumentViewer key={r.id} resource={r} videoWatchKey={r.type.startsWith("video/") ? e.id : undefined}
+            onVideoVerified={verified => setVerifiedVideos(current => current[r.id] === verified ? current : { ...current, [r.id]: verified })} />)}
+          {e.status === "Lecture en cours" && videoResources.length > 0 && <p className="video-gate-note" role="status">
+            {videosVerified ? "Toutes les vidéos sont validées. Vous pouvez poursuivre." : "Regardez au moins 90 % de chaque vidéo, à vitesse normale 1×, pour poursuivre."}
+          </p>}
+          {e.status === "Lecture en cours" && <button className="btn btn-primary" disabled={!videosVerified} title={!videosVerified ? "La vidéo doit être regardée à vitesse normale avant de continuer." : undefined} onClick={() => {
             if (course.exercise) {
               void update(item => { item.status = "Évaluation en cours"; item.section = 1; }).then(saved => { if (saved) router.push("/etudiant/session/" + id + "/evaluation"); });
             } else void update(item => { item.status = "Lecture terminée"; item.section = 1; item.submittedAt = new Date().toISOString(); }, "Lecture terminée.");
