@@ -28,9 +28,33 @@ const roleMap: Record<string, Role> = { admin: "ADMIN", teacher: "TEACHER", stud
 const dbSessionStatus: Record<SessionStatus, string> = { "Brouillon": "draft", "Planifiée": "scheduled", "Ouverte": "open", "Clôturée": "closed", "Annulée": "cancelled", "Archivée": "archived" };
 
 export async function loadInstitutionData(): Promise<DemoData> {
+  const client = getSupabaseClient();
   const [profileRows, registryRows, programRows, classRows, courseRows, courseClassRows, sectionRows, resourceRows, questionRows, keyRows, sessionRows, sessionClassRows, enrollmentRows, attemptRows, answerRows, readingRows, assignmentRows, submissionRows, noticeRows] = await Promise.all([
     "profiles", "student_registry", "academic_programs", "academic_classes", "courses", "course_classes", "course_sections", "course_resources", "questions", "question_keys", "course_sessions", "session_classes", "enrollments", "attempts", "attempt_answers", "reading_responses", "assignments", "assignment_submissions", "notifications",
   ].map(rowsOf));
+
+  // Teacher RLS correctly limits the general profile directory, but the
+  // teacher still needs names for students enrolled in their own sessions.
+  // Resolve only that scoped roster through the server endpoint, which checks
+  // the signed-in teacher and session ownership before using the service key.
+  let teacherRosterRows: Row[] = [];
+  const { data: { session } } = await client.auth.getSession();
+  const signedInProfile = session ? profileRows.find(row => text(row, "id") === session.user.id) : undefined;
+  if (session && text(signedInProfile ?? {}, "role") === "teacher") {
+    try {
+      const response = await fetch("/api/teacher/roster", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error(`Roster enseignant indisponible (HTTP ${response.status}).`);
+      const payload = await response.json() as { students?: unknown };
+      teacherRosterRows = list(payload.students);
+    } catch (error) {
+      // A roster lookup must not make otherwise available courses and sessions
+      // disappear when the server permission migration has not run yet.
+      console.error("Teacher roster could not be loaded; keeping RLS-visible data.", error);
+    }
+  }
 
   const people: Person[] = profileRows.map(row => ({
     id: text(row, "id"), first: text(row, "first_name"), last: text(row, "last_name"), role: roleMap[text(row, "role")] ?? "STUDENT",
@@ -41,6 +65,20 @@ export async function loadInstitutionData(): Promise<DemoData> {
   for (const row of registryRows) {
     if (people.some(person => person.code.toLowerCase() === text(row, "matricule").toLowerCase())) continue;
     people.push({ id: text(row, "matricule"), first: text(row, "first_name"), last: text(row, "last_name"), role: "STUDENT", classId: text(row, "class_id"), active: flag(row, "active"), code: text(row, "matricule"), registered: false });
+  }
+  for (const row of teacherRosterRows) {
+    const id = text(row, "id");
+    const code = text(row, "matricule", id);
+    if (!id) continue;
+    // Replace any registry-only row with the canonical enrollment identity so
+    // session and submission records resolve to the same student consistently.
+    for (let index = people.length - 1; index >= 0; index -= 1) {
+      if (people[index].role === "STUDENT" && (people[index].id === id || people[index].code.toLowerCase() === code.toLowerCase())) people.splice(index, 1);
+    }
+    people.push({
+      id, first: text(row, "first_name"), last: text(row, "last_name"), role: "STUDENT",
+      classId: text(row, "class_id") || undefined, active: true, code, registered: true,
+    });
   }
   const programs = new Map(programRows.map(row => [text(row, "id"), text(row, "name")]));
   const classes = classRows.map(row => {
@@ -55,6 +93,8 @@ export async function loadInstitutionData(): Promise<DemoData> {
   const resourcesByCourse = new Map<string, Resource[]>();
   for (const row of resourceRows) resourcesByCourse.set(text(row, "course_id"), [...(resourcesByCourse.get(text(row, "course_id")) ?? []), {
     id: text(row, "id"), name: text(row, "original_name"), type: text(row, "mime_type"), size: number(row, "size_bytes"), fileKey: text(row, "storage_path"), bucket: "course-materials",
+    ...(text(row, "transcript") ? { transcript: text(row, "transcript") } : {}),
+    chapters: Array.isArray(row.chapters) ? row.chapters.filter((chapter): chapter is { title: string; start: number } => Boolean(chapter && typeof chapter === "object" && "title" in chapter && typeof chapter.title === "string" && "start" in chapter && typeof chapter.start === "number")) : [],
   }]);
   const keys = new Map(keyRows.map(row => [text(row, "question_id"), number(row, "correct_index", -1)]));
   const questionsByCourse = new Map<string, Course["questions"]>();
@@ -116,12 +156,12 @@ export async function loadInstitutionData(): Promise<DemoData> {
       id: text(row, "id"), sessionId: text(row, "session_id"), studentId: text(row, "student_id"),
       status: submission ? "Soumis" : readingFinished ? "Lecture terminée" : learningStatus[statusValue] ?? "À commencer", section: number(row, "reading_section"),
       checks: checksByEnrollment.get(text(row, "id")) ?? {}, answers: attempt ? answersByAttempt.get(text(attempt, "id")) ?? {} : {},
-      ...(row.score !== null && row.score !== undefined ? { score: number(row, "score") } : {}),
+      ...((submission?.grade !== null && submission?.grade !== undefined) || (row.score !== null && row.score !== undefined) ? { score: number(submission ?? row, "grade", number(row, "score")) } : {}),
       ...(attempt ? { attemptId: text(attempt, "id") } : {}),
       ...(text(row, "due_at") ? { dueAt: text(row, "due_at") } : {}),
       ...(attempt ? { startedAt: new Date(text(attempt, "started_at")).getTime(), dueAt: text(attempt, "due_at") } : text(row, "started_at") ? { startedAt: new Date(text(row, "started_at")).getTime() } : {}),
       ...(text(submission ?? {}, "submitted_at") || text(row, "submitted_at") ? { submittedAt: text(submission ?? {}, "submitted_at") || text(row, "submitted_at") } : {}),
-      ...(submission ? { submission: { files, comment: "" } } : {}),
+      ...(submission ? { submission: { files, comment: "", ...(submission.grade !== null && submission.grade !== undefined ? { grade: number(submission, "grade"), rubricScores: (submission.rubric_scores && typeof submission.rubric_scores === "object" ? submission.rubric_scores : {}) as Record<string, number> } : {}), ...(text(submission, "feedback") ? { feedback: text(submission, "feedback") } : {}), ...(text(submission, "graded_at") ? { gradedAt: text(submission, "graded_at") } : {}) } } : {}),
     };
   });
   const notices: Notice[] = noticeRows.map(row => ({
@@ -190,7 +230,7 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
     const removedQuestionIds = (previous?.questions ?? []).filter(question => !course.questions.some(item => item.id === question.id)).map(question => question.id);
     const resources = course.resources.filter(resource => resource.fileKey).map(resource => ({
       id: resource.id, course_id: course.id, uploaded_by: actor.id, original_name: resource.name,
-      storage_path: resource.fileKey, mime_type: resource.type, size_bytes: resource.size,
+      storage_path: resource.fileKey, mime_type: resource.type, size_bytes: resource.size, transcript: resource.transcript ?? null, chapters: resource.chapters ?? [],
     }));
     const sessionChanged = session && !same(oldSessions.get(session.id), session);
     const sessionWrite = sessionChanged
@@ -249,6 +289,11 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
   for (const enrollment of after.enrollments) {
     const previous = oldEnrollments.get(enrollment.id);
     if (previous && same(previous, enrollment)) continue;
+    const rubric = enrollment.submission?.rubricScores;
+    if (enrollment.submission && rubric && (!same(previous?.submission?.rubricScores ?? {}, rubric) || previous?.submission?.feedback !== enrollment.submission.feedback)) {
+      const { error } = await client.rpc("grade_assignment_submission", { p_submission_id: enrollment.submission.files[0]?.id, p_rubric_scores: rubric, p_feedback: enrollment.submission.feedback ?? "" });
+      if (error) throw error;
+    }
     const session = after.sessions.find(item => item.id === enrollment.sessionId);
     const course = after.courses.find(item => item.id === session?.courseId);
     const needsAttempt = course?.exercise?.type === "EXPOSE" ? !enrollment.dueAt : !enrollment.attemptId;

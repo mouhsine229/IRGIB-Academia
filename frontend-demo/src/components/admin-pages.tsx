@@ -14,6 +14,8 @@ import { SubmittedFiles, submissionStatus, WorkDetails } from "./submissions";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Badge, Confirm, DataTable, EmptyState, Field, Modal, PageHeader, Progress } from "./ui";
+import { AgendaPage, ReportsPage } from "./insight-pages";
+import { CourseDiscussions } from "./course-discussions";
 
 type Row = { id: string; [key: string]: string };
 const columns = (labels: Record<string, string>) => Object.entries(labels).map(([key, label]) => ({
@@ -33,6 +35,9 @@ export function AdminPages({ parts }: { parts: string[] }) {
   const [importOpen, setImportOpen] = useState(false);
   const [preview, setPreview] = useState<Course | null>(null);
   const [area, id, sub] = parts;
+  if (area === "agenda") return <AgendaPage role="ADMIN" />;
+  if (area === "rapports") return <ReportsPage role="ADMIN" />;
+  if (area === "discussions") return <CourseDiscussions />;
   if (area === "cours" && id === "nouveau") return <CourseEditor />;
   if (area === "cours" && id && sub === "modifier") return <CourseEditor id={id} />;
   if (area === "affectations" || (area === "sessions" && id === "nouvelle")) return <CourseRedirect />;

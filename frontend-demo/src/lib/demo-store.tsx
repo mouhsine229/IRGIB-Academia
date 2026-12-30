@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { loadInstitutionData, persistDataChanges } from "./supabase/data";
 import type { DemoData, Role } from "./types";
+import { clearOfflineFiles } from "./offline-files";
 import { getInstitutionProfile, getSupabaseClient, signInInstitution, signInTeacherById, type InstitutionProfile } from "./supabase/client";
 
 export type ToastTone = "success" | "info" | "warning" | "error";
@@ -181,9 +182,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     }
   }, []);
   const signOut = useCallback(async () => {
+    await clearOfflineFiles(personId).catch(() => {});
     await getSupabaseClient().auth.signOut();
     setAuthenticated(false); setProfile(null); setRole("ADMIN"); setPersonId(""); current.current = emptyData; setData(emptyData);
-  }, []);
+  }, [personId]);
   const mutate = useCallback(async (change: (draft: DemoData) => void, message?: string, options?: MutationOptions) => {
     if (!authenticated || !profile) {
       notify("Connectez-vous pour enregistrer cette modification.", "error");

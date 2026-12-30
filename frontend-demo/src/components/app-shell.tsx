@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
-  BarChart3, Bell, BookMarked, BookOpen, CalendarDays,
+  BarChart3, Bell, BookMarked, BookOpen, CalendarDays, ClipboardCheck, MessageCircle,
   ChevronRight, GraduationCap, LayoutDashboard, LogOut,
   Menu, Moon, Sun, UserRound, Users, UsersRound, X, type LucideIcon,
 } from "lucide-react";
@@ -20,30 +20,34 @@ const navigation: Record<Role, { title: string; items: NavItem[] }[]> = {
   ADMIN: [
     { title: "Vue générale", items: [{ label: "Tableau de bord", path: "/admin", icon: LayoutDashboard }] },
     { title: "Pédagogie", items: [
-      { label: "Cours", path: "/admin/cours", icon: BookOpen }, { label: "Sessions", path: "/admin/sessions", icon: CalendarDays },
+      { label: "Cours", path: "/admin/cours", icon: BookOpen }, { label: "Sessions", path: "/admin/sessions", icon: CalendarDays }, { label: "Agenda", path: "/admin/agenda", icon: CalendarDays },
       { label: "Classes", path: "/admin/classes", icon: GraduationCap },
     ] },
     { title: "Gestion", items: [
       { label: "Étudiants", path: "/admin/etudiants", icon: Users }, { label: "Enseignants", path: "/admin/enseignants", icon: UsersRound },
-      { label: "Résultats", path: "/admin/resultats", icon: BarChart3 }, { label: "Notifications", path: "/admin/notifications", icon: Bell },
+      { label: "Résultats", path: "/admin/resultats", icon: BarChart3 }, { label: "Rapports", path: "/admin/rapports", icon: BarChart3 }, { label: "Échanges", path: "/admin/discussions", icon: MessageCircle }, { label: "Notifications", path: "/admin/notifications", icon: Bell },
     ] },
   ],
   TEACHER: [
     { title: "Espace pédagogique", items: [
       { label: "Tableau de bord", path: "/enseignant", icon: LayoutDashboard },
       { label: "Mes cours", path: "/enseignant/mes-cours", icon: BookOpen },
-      { label: "Mes sessions", path: "/enseignant/mes-sessions", icon: CalendarDays },
+      { label: "À corriger", path: "/enseignant/corrections", icon: ClipboardCheck },
+      { label: "Sessions de cours", path: "/enseignant/mes-sessions", icon: CalendarDays },
+      { label: "Agenda", path: "/enseignant/agenda", icon: CalendarDays },
       { label: "Mes étudiants", path: "/enseignant/etudiants", icon: Users },
       { label: "Résultats", path: "/enseignant/resultats", icon: BarChart3 },
+      { label: "Rapports", path: "/enseignant/rapports", icon: BarChart3 },
+      { label: "Échanges", path: "/enseignant/discussions", icon: MessageCircle },
       { label: "Notifications", path: "/enseignant/notifications", icon: Bell },
       { label: "Profil", path: "/enseignant/profil", icon: UserRound },
     ] },
   ],
   STUDENT: [
     { title: "Mon apprentissage", items: [
-      { label: "Accueil", path: "/etudiant", icon: LayoutDashboard }, { label: "Mes cours", path: "/etudiant/mes-cours", icon: BookOpen },
+      { label: "Accueil", path: "/etudiant", icon: LayoutDashboard }, { label: "Agenda", path: "/etudiant/agenda", icon: CalendarDays }, { label: "Mes cours", path: "/etudiant/mes-cours", icon: BookOpen },
       { label: "Ma bibliothèque", path: "/etudiant/bibliotheque", icon: BookMarked }, { label: "Mes résultats", path: "/etudiant/resultats", icon: BarChart3 },
-      { label: "Notifications", path: "/etudiant/notifications", icon: Bell }, { label: "Profil", path: "/etudiant/profil", icon: UserRound },
+      { label: "Échanges", path: "/etudiant/discussions", icon: MessageCircle }, { label: "Notifications", path: "/etudiant/notifications", icon: Bell }, { label: "Profil", path: "/etudiant/profil", icon: UserRound },
     ] },
   ],
 };

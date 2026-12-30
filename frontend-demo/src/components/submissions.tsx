@@ -40,11 +40,50 @@ export function WorkDetails({ entries }: { entries: Enrollment[] }) {
     return <section className="recap-block" key={e.id}><h3>{courseName(data, session?.courseId ?? "")}</h3>
       <p>{submissionStatus(e, course)}</p>
       {e.submission && <SubmittedFiles entry={e} />}
+      {course?.exercise?.type === "EXPOSE" && e.submission && <RubricGrade entry={e} />}
       {course?.exercise?.type !== "EXPOSE" && e.score !== undefined && <p>Note · {e.score}/20</p>}
       {course?.exercise?.type !== "EXPOSE" && e.status === "Soumis" && course && Object.keys(e.answers).length > 0 &&
         course.questions.filter(q => !q.sectionId).map(q => <p key={q.id}><strong>{q.prompt}</strong><br />Réponse · {q.options[e.answers[q.id]] ?? "Non renseignée"}</p>)}
     </section>;
   }) : <EmptyState title="Aucun travail" description="Aucun cours attribué pour cet étudiant." />}</div>;
+}
+
+const rubricCriteria = [
+  ["subject_mastery", "Maîtrise du sujet"],
+  ["methodology", "Méthodologie"],
+  ["clarity", "Clarté de la présentation"],
+  ["sources", "Qualité des sources"],
+] as const;
+function RubricGrade({ entry }: { entry: Enrollment }) {
+  const { mutate } = useDemo();
+  const submission = entry.submission;
+  const [scores, setScores] = useState<Record<string, number>>(() => Object.fromEntries(rubricCriteria.map(([key]) => [key, submission?.rubricScores?.[key] ?? 0])));
+  const [feedback, setFeedback] = useState(submission?.feedback ?? "");
+  const [busy, setBusy] = useState(false);
+  const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
+  if (!submission) return null;
+  const currentSubmission = submission;
+  async function save() {
+    if (busy || !currentSubmission.files.length) return;
+    setBusy(true);
+    const saved = await mutate(d => {
+      const item = d.enrollments.find(row => row.id === entry.id);
+      if (!item?.submission) return;
+      item.submission.rubricScores = scores;
+      item.submission.grade = total;
+      item.submission.feedback = feedback.trim();
+      item.submission.gradedAt = new Date().toISOString();
+      item.score = total;
+    }, "Évaluation enregistrée avec le barème.");
+    setBusy(false);
+    if (!saved) return;
+  }
+  return <section className="rubric-card"><div className="panel-heading"><h4>Barème de correction</h4><strong>{total} / 20</strong></div><p className="muted">Notez chaque critère de 0 à 5. La note finale est calculée et enregistrée avec votre appréciation.</p>
+    <div className="rubric-grid">{rubricCriteria.map(([key, label]) => <Field key={key} label={`${label} · ${scores[key] ?? 0}/5`}><input aria-label={label} type="range" min="0" max="5" step="0.5" value={scores[key] ?? 0} onChange={event => setScores(old => ({ ...old, [key]: Number(event.target.value) }))} /></Field>)}</div>
+    <Field label="Retour à l’étudiant"><textarea maxLength={5000} rows={3} value={feedback} onChange={event => setFeedback(event.target.value)} placeholder="Points réussis et pistes de progression" /></Field>
+    {submission.grade !== undefined && <p className="muted">Dernière correction : {submission.grade}/20{submission.gradedAt ? ` · ${new Date(submission.gradedAt).toLocaleString("fr-FR")}` : ""}</p>}
+    <button className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => void save()}>{busy ? "Enregistrement…" : "Enregistrer la correction"}</button>
+  </section>;
 }
 
 export function EssaySubmission({ course, entry, sessionId, duration, closes }: { course: Course; entry: Enrollment; sessionId: string; duration: number; closes: string }) {

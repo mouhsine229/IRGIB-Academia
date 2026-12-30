@@ -15,6 +15,14 @@ import { FileDrop, TeacherAvatar } from "./teacher-profile";
 import { Confirm, Field, Modal, PageHeader } from "./ui";
 
 const steps = ["Informations", "Support pédagogique", "Type d’exercice", "Questions / Consigne", "Vérification"];
+function chapterLines(value: string) {
+  return value.split("\n").flatMap(line => {
+    const match = line.trim().match(/^(\d{1,2}:)?(\d{1,2}):(\d{2})\s+(.+)$/);
+    if (!match) return [];
+    const start = (match[1] ? Number(match[1].slice(0, -1)) * 3600 : 0) + Number(match[2]) * 60 + Number(match[3]);
+    return [{ title: match[4].trim(), start }];
+  }).sort((a, b) => a.start - b.start);
+}
 const newQuestion = (): Question => ({ id: uid("question"), kind: "QCM", prompt: "", options: ["", ""], answer: -1, feedback: "", points: 1 });
 function questionError(q: Question) {
   if (!q.prompt.trim()) return "Saisissez un énoncé.";
@@ -52,6 +60,8 @@ export function CourseEditor({ id }: { id?: string }) {
   const [fileUrl, setFileUrl] = useState("");
   useEffect(() => () => { if (fileUrl) URL.revokeObjectURL(fileUrl); }, [fileUrl]);
   const [savedFile, setSavedFile] = useState<Resource | undefined>(original?.resources[0]);
+  const [transcript, setTranscript] = useState(original?.resources[0]?.transcript ?? "");
+  const [chapterText, setChapterText] = useState((original?.resources[0]?.chapters ?? []).map(chapter => `${String(Math.floor(chapter.start / 60)).padStart(2, "0")}:${String(Math.floor(chapter.start % 60)).padStart(2, "0")} ${chapter.title}`).join("\n"));
   const [type, setType] = useState<"QCM" | "EXPOSE" | "">(original?.exercise?.type ?? (original?.questions.length ? "QCM" : ""));
   const [questions, setQuestions] = useState<Question[]>(original?.questions.filter(q => !q.sectionId) ?? []);
   const [index, setIndex] = useState(0);
@@ -136,6 +146,7 @@ export function CourseEditor({ id }: { id?: string }) {
         }
         resource = uploadedResource.current.resource;
       }
+      if (resource?.type.startsWith("video/")) resource = { ...resource, transcript: transcript.trim(), chapters: chapterLines(chapterText) };
       const course: Course = {
         ...(original ?? { semester: "Semestre 1", year: targetGroup.year }),
         id: courseId, title: title.trim(), description: description.trim(), subject: program,
@@ -210,6 +221,10 @@ export function CourseEditor({ id }: { id?: string }) {
         <FileDrop accept={supportPolicy.accept} hint={supportPolicy.label} onFile={selectFile} />
         {file && fileUrl && <DocumentViewer compact key={fileUrl} resource={{ id: "preview", name: file.name, type: file.type, size: file.size, preview: fileUrl }} />}
         {!file && savedFile && <DocumentViewer compact resource={savedFile} />}
+        {(file?.type.startsWith("video/") || !file && savedFile?.type.startsWith("video/")) && <div className="video-editor-meta"><p className="muted">Les chapitres facilitent la navigation sans contourner la validation de visionnage. Une vidéo reste validée uniquement après le seuil de lecture à vitesse 1×.</p>
+          <Field label="Chapitres vidéo · un par ligne, au format mm:ss Titre"><textarea rows={4} value={chapterText} onChange={event => setChapterText(event.target.value)} placeholder={"00:00 Introduction\n04:25 Notions principales"} /></Field>
+          <Field label="Transcription de la vidéo"><textarea rows={7} maxLength={50000} value={transcript} onChange={event => setTranscript(event.target.value)} placeholder="Collez ici la transcription pour faciliter la consultation et l’accessibilité." /></Field>
+        </div>}
         {(file || savedFile) && <button className="btn btn-outline" onClick={() => { setFile(null); setFileUrl(""); setSavedFile(undefined); }}>Supprimer</button>}
       </div>}
       {step === 2 && <div className="exercise-cards">

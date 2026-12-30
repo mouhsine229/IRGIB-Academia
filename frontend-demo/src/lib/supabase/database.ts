@@ -15,6 +15,7 @@ export type Database = {
       start_exam_attempt: { Args: { sid: string }; Returns: string };
       save_exam_answer: { Args: { aid: string; qid: string; answer_index: number }; Returns: undefined };
       submit_exam_attempt: { Args: { aid: string }; Returns: undefined };
+      grade_assignment_submission: { Args: { p_submission_id: string; p_rubric_scores: Record<string, number>; p_feedback?: string }; Returns: number };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

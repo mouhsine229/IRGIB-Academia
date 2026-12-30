@@ -13,10 +13,14 @@ import { Badge, Confirm, EmptyState, Field, Modal, PageHeader, Progress } from "
 import { DocumentViewer } from "./document-viewer";
 import { EssaySubmission, SubmittedFiles, submissionStatus } from "./submissions";
 import { TeacherAvatar } from "./teacher-profile";
+import { AgendaPage } from "./insight-pages";
+import { CourseDiscussions } from "./course-discussions";
 
 export function StudentPages({ parts }: { parts: string[] }) {
   const { data, personId } = useDemo();
   const [area, id, sub] = parts;
+  if (area === "agenda") return <AgendaPage role="STUDENT" />;
+  if (area === "discussions") return <CourseDiscussions />;
   if (!area) return <Dashboard />;
   if (area === "session" && id) return sub === "evaluation" ? <Evaluation id={id} /> : <Reader id={id} />;
   if (area === "mes-cours" || area === "bibliotheque") {

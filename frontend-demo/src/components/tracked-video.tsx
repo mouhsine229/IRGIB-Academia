@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, CirclePlay, Gauge } from "lucide-react";
+import type { VideoChapter } from "@/lib/types";
 
 type Range = [number, number];
 type StoredWatch = { duration: number; ranges: Range[] };
@@ -27,8 +28,8 @@ function mergeRange(ranges: Range[], start: number, end: number): Range[] {
   return merged;
 }
 
-export function TrackedVideo({ src, type, title, watchKey, onVerifiedChange }: {
-  src: string; type: string; title: string; watchKey: string; onVerifiedChange?: (verified: boolean) => void;
+export function TrackedVideo({ src, type, title, watchKey, chapters = [], transcript, onVerifiedChange }: {
+  src: string; type: string; title: string; watchKey: string; chapters?: VideoChapter[]; transcript?: string; onVerifiedChange?: (verified: boolean) => void;
 }) {
   const storageKey = `irgib-video-watch:${watchKey}`;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -117,5 +118,7 @@ export function TrackedVideo({ src, type, title, watchKey, onVerifiedChange }: {
       <div className="video-watch-track" role="progressbar" aria-label="Progression de la vidéo regardée" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(fraction * 100)}><span style={{ width: `${Math.floor(fraction * 100)}%` }} /></div>
       <small>{ready && duration ? `${timeLabel(Math.min(watched, duration))} regardées · 90 % requis` : "Chargement de la durée de la vidéo…"}</small>
     </div>
+    {chapters.length > 0 && <nav className="video-chapters" aria-label="Chapitres vidéo"><strong>Chapitres</strong>{chapters.map((chapter, index) => <button type="button" key={`${chapter.start}-${chapter.title}`} disabled={chapter.start > frontier + 0.75} onClick={() => { const video = videoRef.current; if (video && chapter.start <= frontier + 0.75) { video.currentTime = chapter.start; void video.play(); } }}><span>{String(Math.floor(chapter.start / 60)).padStart(2, "0")}:{String(Math.floor(chapter.start % 60)).padStart(2, "0")}</span>{chapter.title}{chapter.start > frontier + 0.75 && <small>À regarder d’abord</small>}</button>)}</nav>}
+    {transcript && <details className="video-transcript"><summary>Afficher la transcription</summary><p className="preserve-lines">{transcript}</p></details>}
   </div>;
 }

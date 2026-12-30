@@ -1288,6 +1288,44 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
   .video-watch-track span { transition: none; }
 }
 
+/* Academic workflow additions: discussions, grading rubric, chapters and offline consent. */
+.discussion-list { display: grid; gap: 14px; max-height: 58vh; overflow: auto; padding: 6px 2px 18px; }
+.discussion-post { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--line, #dce5ef); border-radius: 15px; background: var(--surface, #fff); }
+.discussion-post-mine { background: color-mix(in srgb, #246bce 5%, var(--surface, #fff)); }
+.discussion-avatar { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #e9eff7; color: #15385f; font-size: 11px; font-weight: 800; }
+.discussion-post time { color: var(--muted, #62758c); font-size: 11px; }
+.discussion-post p { margin: 8px 0 0; line-height: 1.55; }
+.discussion-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line, #dce5ef); }
+.rubric-card { display: grid; gap: 14px; margin-top: 18px; padding: 18px; border: 1px solid var(--line, #dce5ef); border-radius: 16px; background: var(--surface-soft, #f7f9fc); }
+.rubric-card h4 { margin: 0; }
+.rubric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rubric-grid input[type="range"] { width: 100%; accent-color: #246bce; }
+.video-editor-meta { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line, #dce5ef); border-radius: 14px; background: var(--surface-soft, #f7f9fc); }
+.video-chapters { display: grid; gap: 6px; padding: 12px 15px; border-top: 1px solid var(--line, #dce5ef); }
+.video-chapters > strong { margin-bottom: 3px; font-size: 13px; }
+.video-chapters button { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.video-chapters button:hover:not(:disabled) { border-color: var(--line, #dce5ef); background: var(--surface-soft, #f7f9fc); }
+.video-chapters button:disabled { cursor: not-allowed; opacity: .55; }
+.video-chapters button span, .video-chapters button small { color: var(--muted, #62758c); font-size: 11px; }
+.video-transcript { padding: 12px 15px; border-top: 1px solid var(--line, #dce5ef); }
+.video-transcript summary { color: #1e5eab; font-weight: 700; cursor: pointer; }
+.video-transcript p { max-height: 360px; overflow: auto; margin: 12px 0 0; line-height: 1.65; }
+.offline-resource-button { margin: 8px 0 0; }
+[data-theme="dark"] .discussion-post, [data-theme="dark"] .rubric-card, [data-theme="dark"] .video-editor-meta { border-color: #293d57; background: #14253b; color: #edf3fb; }
+[data-theme="dark"] .discussion-post-mine { background: #172d4b; }
+[data-theme="dark"] .discussion-avatar { background: #253b58; color: #eaf2fb; }
+[data-theme="dark"] .video-chapters { border-color: #293d57; }
+[data-theme="dark"] .video-chapters button:hover:not(:disabled) { border-color: #344b69; background: #192d46; }
+[data-theme="dark"] .video-transcript { border-color: #293d57; }
+@media (max-width: 720px) {
+  .discussion-compose { grid-template-columns: 1fr; }
+  .discussion-compose .btn { justify-self: stretch; }
+  .rubric-grid { grid-template-columns: 1fr; }
+  .video-chapters button { grid-template-columns: 48px minmax(0, 1fr); }
+  .video-chapters button small { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .discussion-post, .video-chapters button { scroll-behavior: auto; transition: none; } }
+
 /* Le portail étudiant utilise le même équilibre latéral que les autres espaces. */
 @media (min-width: 761px) {
   .login-layout.login-student {
