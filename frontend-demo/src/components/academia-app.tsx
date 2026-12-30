@@ -102,7 +102,7 @@ function Login({ audience }: { audience?: "ADMIN" | "TEACHER" | "STUDENT" }) {
       <form onSubmit={e => {
         e.preventDefault();
         if (audience === "ADMIN" && !login.includes("@")) { setError("Utilisez l’adresse e-mail de l’administration."); return; }
-        if (audience === "TEACHER" && !login.includes("@")) { setError("Utilisez l’adresse e-mail institutionnelle de l’enseignant."); return; }
+        if (audience === "TEACHER" && !login.includes("@") && !/^ENS-[A-F0-9]{16}$/i.test(login)) { setError("Utilisez l’adresse e-mail institutionnelle de l’enseignant."); return; }
         setBusy(true); setError("");
         void signIn(login, password, audience).then(role => {
           const session = params.get("session");
