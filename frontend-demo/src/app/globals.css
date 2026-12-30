@@ -1507,6 +1507,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
 [data-theme="dark"] .question-nav .selected { border-color: #5c9be8; background: #1a3554; color: #f3f7fc; }
 [data-theme="dark"] .progress-track { background: #2b3b50; }
 [data-theme="dark"] .dropzone { border-color: #496989; background: #13243a; color: #c4defb; }
+[data-theme="dark"] .login-layout.login-admin .login-inner .eyebrow { color: #e7c16a; }
 @media (max-width: 920px) {
   .admin-priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

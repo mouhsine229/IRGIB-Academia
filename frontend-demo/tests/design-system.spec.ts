@@ -9,7 +9,7 @@ test.describe("Identité, accès et adaptation", () => {
     await expect(page.locator(".toast-stack .toast")).toHaveCount(0);
 
     await page.goto("/admin");
-    await expect(page.getByRole("heading", { name: "Espace administration" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connexion administrateur" })).toBeVisible();
     await expect(page.getByLabel("Adresse e-mail institutionnelle")).toBeVisible();
 
     await page.goto("/enseignant");
@@ -26,7 +26,7 @@ test.describe("Identité, accès et adaptation", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByRole("button", { name: "Passer au thème sombre" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.getByRole("heading", { name: "Espace administration" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connexion administrateur" })).toBeVisible();
     await expect(page.locator(".field input").first()).toHaveCSS("background-color", "rgb(11, 23, 40)");
     await expect(page.locator(".login-inner .eyebrow")).toHaveCSS("color", "rgb(231, 193, 106)");
     await page.reload();
@@ -44,7 +44,7 @@ test.describe("Identité, accès et adaptation", () => {
 
     await page.goto("/admin/cours");
     await expect(launch).toBeHidden();
-    await expect(page.getByRole("heading", { name: "Espace administration" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connexion administrateur" })).toBeVisible();
   });
 
   test("le contrôle de mot de passe et la boîte d’aide restent utilisables", async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe("Préférence de mouvement", () => {
 
   test("les animations de lancement et de connexion sont coupées", async ({ page }) => {
     await page.goto("/admin");
-    await expect(page.getByRole("heading", { name: "Espace administration" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connexion administrateur" })).toBeVisible();
     await expect.poll(() => page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
     await expect.poll(() => page.locator(".login-form-panel").evaluate(element => getComputedStyle(element).animationName)).toBe("none");
   });
