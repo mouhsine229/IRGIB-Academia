@@ -166,6 +166,8 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
   }
 
   const oldCourses = mapById(before.courses);
+  const oldSessions = mapById(before.sessions);
+  const persistedSessionIds = new Set<string>();
   for (const course of after.courses) {
     if (same(oldCourses.get(course.id), course)) continue;
     const session = after.sessions.find(item => item.courseId === course.id);
@@ -190,6 +192,10 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
       id: resource.id, course_id: course.id, uploaded_by: actor.id, original_name: resource.name,
       storage_path: resource.fileKey, mime_type: resource.type, size_bytes: resource.size,
     }));
+    const sessionChanged = session && !same(oldSessions.get(session.id), session);
+    const sessionWrite = sessionChanged
+      ? client.from("course_sessions").upsert({ id: session.id, course_id: session.courseId, teacher_id: session.teacherId, status: dbSessionStatus[session.status], opens_at: new Date(session.opens).toISOString(), closes_at: new Date(session.closes).toISOString(), duration_minutes: session.duration, max_attempts: session.attempts })
+      : Promise.resolve({ error: null });
     const writes = await Promise.all([
       classRows.length ? client.from("course_classes").upsert(classRows, { onConflict: "course_id,class_id" }) : Promise.resolve({ error: null }),
       ...priorClassIds.filter(id => !classRows.some(row => row.class_id === id)).map(classId => client.from("course_classes").delete().eq("course_id", course.id).eq("class_id", classId)),
@@ -198,29 +204,30 @@ export async function persistDataChanges(before: DemoData, after: DemoData, acto
       questions.length ? client.from("questions").upsert(questions) : Promise.resolve({ error: null }),
       removedQuestionIds.length ? client.from("questions").delete().in("id", removedQuestionIds) : Promise.resolve({ error: null }),
       resources.length ? client.from("course_resources").upsert(resources) : Promise.resolve({ error: null }),
+      sessionWrite,
     ]);
     const failedWrite = writes.find(result => result.error);
     if (failedWrite?.error) throw failedWrite.error;
+    if (sessionChanged && session) persistedSessionIds.add(session.id);
     if (questions.length) {
       const { error: keyError } = await client.from("question_keys").upsert(course.questions.map(question => ({ question_id: question.id, correct_index: question.answer })));
       if (keyError) throw keyError;
     }
   }
 
-  const oldSessions = mapById(before.sessions);
   for (const session of after.sessions) {
     if (same(oldSessions.get(session.id), session)) continue;
-    const { error } = await client.from("course_sessions").upsert({ id: session.id, course_id: session.courseId, teacher_id: session.teacherId, status: dbSessionStatus[session.status], opens_at: new Date(session.opens).toISOString(), closes_at: new Date(session.closes).toISOString(), duration_minutes: session.duration, max_attempts: session.attempts });
-    if (error) throw error;
-    for (const class_id of session.classIds) {
-      const { error: classError } = await client.from("session_classes").upsert({ session_id: session.id, class_id }, { onConflict: "session_id,class_id" });
-      if (classError) throw classError;
+    if (!persistedSessionIds.has(session.id)) {
+      const { error } = await client.from("course_sessions").upsert({ id: session.id, course_id: session.courseId, teacher_id: session.teacherId, status: dbSessionStatus[session.status], opens_at: new Date(session.opens).toISOString(), closes_at: new Date(session.closes).toISOString(), duration_minutes: session.duration, max_attempts: session.attempts });
+      if (error) throw error;
     }
     const oldClassIds = oldSessions.get(session.id)?.classIds ?? [];
-    for (const classId of oldClassIds.filter(id => !session.classIds.includes(id))) {
-      const { error: removeError } = await client.from("session_classes").delete().eq("session_id", session.id).eq("class_id", classId);
-      if (removeError) throw removeError;
-    }
+    const classWrites = await Promise.all([
+      ...session.classIds.filter(id => !oldClassIds.includes(id)).map(class_id => client.from("session_classes").upsert({ session_id: session.id, class_id }, { onConflict: "session_id,class_id" })),
+      ...oldClassIds.filter(id => !session.classIds.includes(id)).map(classId => client.from("session_classes").delete().eq("session_id", session.id).eq("class_id", classId)),
+    ]);
+    const failedClassWrite = classWrites.find(result => result.error);
+    if (failedClassWrite?.error) throw failedClassWrite.error;
   }
 
   const oldAssignments = mapById(before.assignments);

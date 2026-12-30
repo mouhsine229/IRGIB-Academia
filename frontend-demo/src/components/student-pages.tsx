@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Clock3, FileText, Lightbulb, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, ClipboardList, Clock3, FileText, Lightbulb, Video } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { formatDate, personName, visibleSessions } from "@/lib/demo-repository";
 import type { CourseSession, Enrollment } from "@/lib/types";
@@ -51,8 +51,9 @@ function CourseCards({ sessions, library }: { sessions: CourseSession[]; library
       <div className={`course-card-art ${library ? "library-card-art" : ""}`}><BookOpen size={27} /><span>{c.subject}</span>{library && <small>{c.resources.some(resource => resource.type.startsWith("video/")) ? "SUPPORT VIDÉO" : "SUPPORT DE COURS"}</small>}</div>
       <div className="course-card-body"><div className="panel-heading"><span className="section-kicker">{c.level}</span><Badge>{c.exercise?.type === "EXPOSE" ? submissionStatus(e, c) : e.status}</Badge></div>
         <h2>{c.title}</h2><p>{personName(data, s.teacherId)}</p><p className="muted"><Clock3 size={15} /> Clôture · {formatDate(s.closes)}</p>
-        <Progress value={["Soumis", "Lecture terminée"].includes(e.status) ? 100 : e.section / Math.max(1, c.sections.length) * 100} label="Progression" />
-        <Link className="btn btn-outline" href={`/etudiant/session/${s.id}`}>{e.status === "À commencer" ? "Ouvrir le cours" : "Consulter"} <ArrowRight size={16} /></Link>
+        {c.exercise && <div className="student-exercise-summary"><span><ClipboardList size={17} /></span><div><strong>{c.exercise.type === "QCM" ? "QCM à répondre" : c.exercise.title}</strong><small>{e.status === "À commencer" ? "À réaliser après la consultation du support" : e.status === "Lecture en cours" ? "Poursuivez le support pour débloquer l’exercice" : e.status === "Lecture terminée" ? "Prêt à commencer" : e.status === "Évaluation en cours" ? "En cours · reprenez où vous en étiez" : e.status === "Soumis" ? c.exercise.type === "EXPOSE" ? "Travail remis" : "Réponses envoyées" : "Session terminée"}</small></div></div>}
+        <Progress value={e.status === "Soumis" || e.status === "Lecture terminée" && !c.exercise ? 100 : e.status === "Évaluation en cours" ? 72 : e.status === "Lecture en cours" ? 38 : e.status === "Lecture terminée" ? 60 : e.section / Math.max(1, c.sections.length) * 100} label="Progression" />
+        <Link className="btn btn-outline" href={`/etudiant/session/${s.id}`}>{c.exercise && e.status === "Lecture terminée" ? c.exercise.type === "QCM" ? "Répondre au QCM" : "Remettre le travail" : c.exercise && e.status === "Évaluation en cours" ? c.exercise.type === "QCM" ? "Reprendre le QCM" : "Reprendre la remise" : c.exercise && e.status === "Soumis" ? "Voir le résultat" : e.status === "À commencer" ? "Ouvrir le cours" : "Consulter"} <ArrowRight size={16} /></Link>
       </div></article>)}</div>
     {!rows.length && <EmptyState title="Aucun cours trouvé" description="Modifiez vos filtres ou consultez une autre catégorie." />}
   </>;

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ClipboardList, GraduationCap, Plus, Users, UsersRound, LibraryBig, FileText, Bell, CircleHelp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, BookOpen, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck, ClipboardList, GraduationCap, Plus, Users, UsersRound, LibraryBig, FileText, Bell, CircleHelp } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { classNames, courseName, formatDate, fullName, personName, visibleSessions } from "@/lib/demo-repository";
 import { Badge, PageHeader, Progress } from "./ui";
@@ -20,6 +21,11 @@ function HeroArt() {
 
 export function Dashboard() {
   const { data, role, personId } = useDemo();
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNow(Date.now()), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   const person = data.people.find(p => p.id === personId);
   if (!person) return <div className="loading-skeleton" role="status" aria-label="Préparation de l’espace" />;
 
@@ -39,6 +45,14 @@ export function Dashboard() {
     const finishedEnrollments = data.enrollments.filter(enrollment => enrollment.status === "Soumis" || enrollment.status === "Lecture terminée").length;
     const inProgressEnrollments = data.enrollments.filter(enrollment => enrollment.status === "Lecture en cours" || enrollment.status === "Évaluation en cours").length;
     const waitingEnrollments = data.enrollments.filter(enrollment => enrollment.status === "À commencer").length;
+    const upcomingSessions = now === null ? 0 : data.sessions.filter(session => ["Ouverte", "Planifiée"].includes(session.status) && new Date(session.opens).getTime() > now).length;
+    const draftSessions = data.sessions.filter(session => session.status === "Brouillon").length;
+    const unreadNotices = data.notices.filter(notice => notice.personId === personId && !notice.read).length;
+    const essaysToReview = data.enrollments.filter(enrollment => {
+      if (enrollment.status !== "Soumis" || enrollment.score !== undefined) return false;
+      const session = data.sessions.find(item => item.id === enrollment.sessionId);
+      return data.courses.find(course => course.id === session?.courseId)?.exercise?.type === "EXPOSE";
+    }).length;
     const completion = data.enrollments.length ? Math.round(finishedEnrollments / data.enrollments.length * 100) : 0;
     const academicYear = data.classes.find(item => item.year)?.year ?? "Année académique";
     const metrics = [
@@ -58,6 +72,15 @@ export function Dashboard() {
       <section className="stat-grid admin-metrics" aria-label="Indicateurs de l’établissement">{metrics.map(({ label, value, caption, icon: Icon, href, tone }) => <Link href={href} className={`stat-card admin-metric-card ${tone}`} key={label}>
         <span className={`stat-icon ${tone}`}><Icon size={21} strokeWidth={1.8} /></span><span className="stat-value">{value}</span><span className="stat-label">{label}</span><small className="admin-metric-caption">{caption}</small><ArrowRight className="stat-arrow" size={16} />
       </Link>)}</section>
+      <section className="admin-priorities" aria-labelledby="admin-priorities-title">
+        <div className="admin-priorities-heading"><div><div className="section-kicker">À traiter</div><h2 id="admin-priorities-title">Priorités de l’établissement</h2></div><span>Les actions urgentes en un coup d’œil</span></div>
+        <div className="admin-priority-grid">
+          <Link className="admin-priority-card" href="/admin/resultats"><span className="admin-priority-icon review"><ClipboardCheck size={18} /></span><span><strong>{essaysToReview}</strong><small>Travaux à corriger</small></span><ArrowRight size={16} /></Link>
+          <Link className="admin-priority-card" href="/admin/sessions"><span className="admin-priority-icon upcoming"><CalendarClock size={18} /></span><span><strong>{upcomingSessions}</strong><small>Sessions à venir</small></span><ArrowRight size={16} /></Link>
+          <Link className="admin-priority-card" href="/admin/notifications"><span className="admin-priority-icon notices"><Bell size={18} /></span><span><strong>{unreadNotices}</strong><small>Notifications non lues</small></span><ArrowRight size={16} /></Link>
+          <Link className="admin-priority-card" href="/admin/sessions"><span className="admin-priority-icon drafts"><CalendarDays size={18} /></span><span><strong>{draftSessions}</strong><small>Sessions à publier</small></span><ArrowRight size={16} /></Link>
+        </div>
+      </section>
       <div className="admin-dashboard-grid admin-insight-grid">
         <section className="panel admin-overview-panel"><div className="panel-heading"><div><div className="section-kicker">Parcours étudiants</div><h2>Avancement pédagogique</h2></div><Link className="text-link" href="/admin/resultats">Voir les résultats <ArrowRight size={15} /></Link></div>
           {data.enrollments.length ? <div className="admin-overview-content"><div className="admin-completion-ring" role="img" aria-label={`${completion} % des inscriptions sont terminées`} style={{ background: `conic-gradient(var(--action) ${completion}%, var(--line) 0)` }}><div><strong>{completion}%</strong><span>terminés</span></div></div>
@@ -113,9 +136,14 @@ export function Dashboard() {
       {sessions.length ? <div className="student-course-grid">{sessions.slice(0, 6).map(session => {
         const enrollment = enrollments.find(e => e.sessionId === session.id);
         const course = data.courses.find(c => c.id === session.courseId);
-        const done = enrollment?.status === "Soumis" || enrollment?.status === "Lecture terminée";
-        const value = done ? 100 : enrollment?.status === "Évaluation en cours" ? 72 : enrollment?.status === "Lecture en cours" ? 38 : 0;
-        return <article className="student-course-card" key={session.id}><div className="student-course-card-top"><span className="student-course-icon"><BookOpen size={19} /></span><Badge>{done ? "Lecture terminée" : enrollment?.status ?? session.status}</Badge></div><div className="student-course-card-copy"><small>{course?.program ?? course?.subject ?? "Cours"} · {course?.level ?? ""}</small><h3>{courseName(data, session.courseId)}</h3><p>Enseignant : {personName(data, session.teacherId)}</p></div><Progress value={value} label="Progression" /><Link className="student-course-cta" href={`/etudiant/session/${session.id}`}>{done ? "Revoir le cours" : value ? "Continuer" : "Commencer"} <ArrowRight size={15} /></Link></article>;
+        const done = enrollment?.status === "Soumis" || enrollment?.status === "Lecture terminée" && !course?.exercise;
+        const value = done ? 100 : enrollment?.status === "Évaluation en cours" ? 72 : enrollment?.status === "Lecture en cours" ? 38 : enrollment?.status === "Lecture terminée" ? 60 : 0;
+        const exerciseAction = enrollment?.status === "Lecture terminée" && course?.exercise
+          ? course.exercise.type === "QCM" ? "Répondre au QCM" : "Remettre le travail"
+          : enrollment?.status === "Évaluation en cours" && course?.exercise
+            ? course.exercise.type === "QCM" ? "Reprendre le QCM" : "Reprendre la remise"
+            : enrollment?.status === "Soumis" ? "Voir le résultat" : done ? "Revoir le cours" : value ? "Continuer" : "Commencer";
+        return <article className="student-course-card" key={session.id}><div className="student-course-card-top"><span className="student-course-icon"><BookOpen size={19} /></span><Badge>{enrollment?.status ?? session.status}</Badge></div><div className="student-course-card-copy"><small>{course?.program ?? course?.subject ?? "Cours"} · {course?.level ?? ""}</small><h3>{courseName(data, session.courseId)}</h3><p>Enseignant : {personName(data, session.teacherId)}</p></div>{course?.exercise && <div className="student-exercise-summary"><span><ClipboardList size={17} /></span><div><strong>{course.exercise.type === "QCM" ? "QCM à répondre" : course.exercise.title}</strong><small>{enrollment?.status === "Lecture terminée" ? "Prêt à commencer" : enrollment?.status === "Évaluation en cours" ? "Votre exercice est en cours" : enrollment?.status === "Soumis" ? "Exercice envoyé" : "Accessible après consultation du support"}</small></div></div>}<Progress value={value} label="Progression" /><Link className="student-course-cta" href={`/etudiant/session/${session.id}`}>{exerciseAction} <ArrowRight size={15} /></Link></article>;
       })}</div> : <div className="role-empty student-empty"><LibraryBig size={27} /><strong>Votre bibliothèque se prépare</strong><span>Les cours attribués à votre classe apparaîtront ici.</span><Link className="btn btn-outline" href="/etudiant/bibliotheque">Ouvrir ma bibliothèque <ArrowRight size={15} /></Link></div>}
     </section>
     <div className="student-bottom-grid"><Link className="student-shortcut" href="/etudiant/resultats"><span className="shortcut-icon"><CheckCircle2 size={19} /></span><span><strong>Mes résultats</strong><small>{submitted} résultat{submitted === 1 ? "" : "s"} disponible{submitted === 1 ? "" : "s"}</small></span><ArrowRight size={16} /></Link><Link className="student-shortcut" href="/etudiant/notifications"><span className="shortcut-icon shortcut-gold"><Bell size={19} /></span><span><strong>Notifications</strong><small>Consulter les annonces de vos cours</small></span><ArrowRight size={16} /></Link><Link className="student-shortcut" href="/etudiant/bibliotheque"><span className="shortcut-icon shortcut-violet"><FileText size={19} /></span><span><strong>Ma bibliothèque</strong><small>Supports et ressources pédagogiques</small></span><ArrowRight size={16} /></Link></div>

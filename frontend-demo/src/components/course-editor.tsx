@@ -65,6 +65,7 @@ export function CourseEditor({ id }: { id?: string }) {
   const [error, setError] = useState("");
   const [attempted, setAttempted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [publishStage, setPublishStage] = useState("");
   const [success, setSuccess] = useState<CourseSession | null>(null);
   const teacherPerson = data.people.find(p => p.id === teacher);
   const targetGroup = data.classes.find(c => c.program === program && c.cycle === cycle && c.yearLevel === year);
@@ -120,7 +121,7 @@ export function CourseEditor({ id }: { id?: string }) {
     }
     if (!targetGroup || !cycle || !type) return;
     publicationLock.current = true;
-    setBusy(true); setError("");
+    setBusy(true); setError(""); setPublishStage(file && uploadedResource.current?.file !== file ? "Téléversement du support…" : "Enregistrement du cours et de l’exercice…");
     let stage: "support" | "course" = "support";
     try {
       const courseId = publicationIds.current.courseId;
@@ -147,6 +148,7 @@ export function CourseEditor({ id }: { id?: string }) {
       const session: CourseSession = existing ? { ...existing, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes }
         : { id: publicationIds.current.sessionId, courseId, teacherId: teacher, classIds: [targetGroup.id], duration, opens, closes, attempts: 1, status: "Ouverte", token: publicationIds.current.sessionId };
       stage = "course";
+      setPublishStage("Enregistrement du cours et de l’exercice…");
       const saved = await mutate(d => {
         const pos = d.courses.findIndex(c => c.id === courseId);
         if (pos >= 0) d.courses[pos] = course; else d.courses.unshift(course);
@@ -167,7 +169,7 @@ export function CourseEditor({ id }: { id?: string }) {
         ? reason instanceof Error ? reason.message : "Impossible de téléverser le support."
         : "L’enregistrement du cours a échoué. Consultez le message de notification pour connaître la cause.");
     }
-    finally { publicationLock.current = false; setBusy(false); }
+    finally { publicationLock.current = false; setBusy(false); setPublishStage(""); }
   }
   if (id && !original) return <PageHeader title="Cours introuvable" />;
   return <>
@@ -258,7 +260,7 @@ export function CourseEditor({ id }: { id?: string }) {
         {step > 0 ? <button className="btn btn-outline" onClick={() => go(step - 1)}><ArrowLeft size={16} /> Précédent</button>
           : <button className="btn btn-outline" onClick={() => router.push("/admin/cours")}>Retour aux cours</button>}
         {step < 4 ? <button className="btn btn-primary" onClick={next}>Continuer <ArrowRight size={16} /></button>
-          : <button className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => void publish()}>{busy ? "Enregistrement…" : "Publier le cours"} <Check size={16} /></button>}
+          : <button className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => void publish()}>{busy ? publishStage || "Enregistrement du cours…" : "Publier le cours"} {!busy && <Check size={16} />}</button>}
       </div>
     </section>
     {programOpen && <Modal title="Choisir une filière" description="Sélectionnez la filière destinataire du cours." onClose={() => setProgramOpen(false)}>

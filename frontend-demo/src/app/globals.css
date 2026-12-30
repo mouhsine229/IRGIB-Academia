@@ -1468,3 +1468,51 @@ input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:f
   border-color: #5c9be8;
   color: #eff6ff;
 }
+
+.admin-priorities { margin: 18px 0; }
+.admin-priorities-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.admin-priorities-heading h2 { margin: 3px 0 0; color: var(--navy); font-size: clamp(17px, 1.7vw, 21px); letter-spacing: -.035em; }
+.admin-priorities-heading > span { color: var(--muted); font-size: 12px; }
+.admin-priority-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.admin-priority-card { display: grid; grid-template-columns: 38px minmax(0, 1fr) 16px; align-items: center; gap: 10px; min-width: 0; min-height: 72px; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); transition: transform var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease; }
+.admin-priority-card:hover { transform: translateY(-2px); border-color: #a9c2df; box-shadow: var(--shadow-raised); }
+.admin-priority-card > span:nth-child(2) { display: grid; min-width: 0; gap: 2px; }
+.admin-priority-card strong { color: var(--navy); font-size: 20px; line-height: 1.15; }
+.admin-priority-card small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-priority-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; }
+.admin-priority-icon.review { color: #2365b2; background: #eaf2fd; }
+.admin-priority-icon.upcoming { color: #77539d; background: #f0ebfa; }
+.admin-priority-icon.notices { color: #93651d; background: #faf1de; }
+.admin-priority-icon.drafts { color: #08766e; background: #e6f5f1; }
+.student-exercise-summary { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 13px 0; padding: 9px 11px; border: 1px solid #dbe5f0; border-radius: 11px; background: #f5f8fc; }
+.student-exercise-summary > span { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 9px; color: #2566b5; background: #e5eef9; }
+.student-exercise-summary > div { display: grid; min-width: 0; gap: 2px; }
+.student-exercise-summary strong { overflow: hidden; color: #173253; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.student-exercise-summary small { color: #5f7289; font-size: 10px; line-height: 1.4; }
+[data-theme="dark"] .admin-priorities-heading h2,
+[data-theme="dark"] .admin-priority-card strong { color: #edf4fd; }
+[data-theme="dark"] .admin-priority-card { border-color: #30445f; background: #142339; }
+[data-theme="dark"] .admin-priority-card:hover { border-color: #57799a; }
+[data-theme="dark"] .admin-priority-icon.review { color: #a9d0ff; background: #1b3654; }
+[data-theme="dark"] .admin-priority-icon.upcoming { color: #d2b3ff; background: #2a2342; }
+[data-theme="dark"] .admin-priority-icon.notices { color: #f3cb7d; background: #3c311d; }
+[data-theme="dark"] .admin-priority-icon.drafts { color: #76d5bb; background: #173b39; }
+[data-theme="dark"] .student-exercise-summary { border-color: #344862; background: #192a40; }
+[data-theme="dark"] .student-exercise-summary > span { color: #b4d5ff; background: #223c5c; }
+[data-theme="dark"] .student-exercise-summary strong { color: #edf4fd; }
+[data-theme="dark"] .student-exercise-summary small { color: #bdcadd; }
+[data-theme="dark"] .tabs button,
+[data-theme="dark"] .question-nav button:not(.selected) { border-color: #344862; background: #142339; color: #b8c7da; }
+[data-theme="dark"] .tabs .selected,
+[data-theme="dark"] .question-nav .selected { border-color: #5c9be8; background: #1a3554; color: #f3f7fc; }
+[data-theme="dark"] .progress-track { background: #2b3b50; }
+[data-theme="dark"] .dropzone { border-color: #496989; background: #13243a; color: #c4defb; }
+@media (max-width: 920px) {
+  .admin-priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .admin-priorities-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .admin-priority-grid { gap: 8px; }
+  .admin-priority-card { grid-template-columns: 32px minmax(0, 1fr) 14px; gap: 7px; min-height: 66px; padding: 9px; }
+  .admin-priority-icon { width: 32px; height: 32px; }
+}
